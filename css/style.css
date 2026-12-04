@@ -2347,3 +2347,21 @@ body, body.bg-zinc-950 {
   #player > div:first-child > div:nth-child(3) { width:25% !important; }
   #player #volume-control, #player #speed-control { display:none !important; }
 }
+
+/* Keep the player available when the desktop right rail collapses. */
+@media (max-width:1279px) {
+  #melody-right-sidebar { display:contents !important; }
+  #melody-right-sidebar > .melody-right-section { display:none !important; }
+  #melody-right-sidebar > .melody-now-playing-section { display:contents !important; }
+  #player {
+    position:fixed !important; display:block !important; left:0 !important; right:0 !important;
+    bottom:0 !important; width:100% !important; height:88px !important; padding:8px 18px !important;
+    background:rgba(20,18,55,.97) !important; border-top:1px solid rgba(190,178,255,.2) !important;
+    z-index:999 !important;
+  }
+  #player > div:first-child { display:flex !important; flex-direction:row !important; align-items:center !important; gap:8px !important; }
+  #player > div:first-child > div:first-child { width:30% !important; min-width:0 !important; flex-direction:row !important; text-align:left !important; }
+  #player #now-cover { width:48px !important; height:48px !important; border-radius:9px !important; }
+  #player > div:first-child > div:nth-child(2) { gap:16px !important; }
+  #player > div:first-child > div:nth-child(3) { width:25% !important; }
+}
