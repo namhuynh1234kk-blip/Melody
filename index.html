@@ -228,6 +228,33 @@ em-emoji-picker {
       <div class="p-4 md:p-8">
         <h2 id="greeting-text" class="text-2xl md:text-4xl font-bold mb-2">Chào buổi sáng 👋</h2>
         <p class="text-zinc-400 mb-6">Thưởng thức âm nhạc yêu thích của bạn</p>
+
+        <!-- MELODY FEATURED PLAYLISTS -->
+        <section id="melody-featured-playlists" class="melody-featured-section">
+          <div class="melody-section-heading">
+            <div>
+              <span class="melody-kicker">CURATED FOR YOUR MOOD</span>
+              <h2>Popular Playlist</h2>
+            </div>
+            <button type="button" class="melody-text-btn" onclick="showDiscover()">Khám phá tất cả <i class="fas fa-arrow-right"></i></button>
+          </div>
+          <div id="melody-hero-playlists" class="melody-hero-grid">
+            <article class="melody-hero-card melody-hero-one"><span>MELODY MIX</span><h3>Uplifting Rhythms</h3><p>Năng lượng tích cực cho ngày mới</p><button onclick="showDiscover()">NGHE NGAY <i class="fas fa-play"></i></button></article>
+            <article class="melody-hero-card melody-hero-two"><span>AFTER HOURS</span><h3>Midnight Moods</h3><p>Giai điệu cho những đêm dài</p><button onclick="showDiscover()">NGHE NGAY <i class="fas fa-play"></i></button></article>
+            <article class="melody-hero-card melody-hero-three"><span>WEEKEND VIBES</span><h3>Feel The Beat</h3><p>Nhịp điệu không thể ngồi yên</p><button onclick="showDiscover()">NGHE NGAY <i class="fas fa-play"></i></button></article>
+          </div>
+        </section>
+
+        <!-- FEATURED ARTISTS -->
+        <section class="melody-dashboard-section">
+          <div class="melody-section-heading">
+            <div><span class="melody-kicker">VOICES YOU LOVE</span><h2>Featured Artists</h2></div>
+          </div>
+          <div id="melody-featured-artists" class="melody-artist-row">
+            <div class="melody-right-empty">Đang tải nghệ sĩ...</div>
+          </div>
+        </section>
+
         <!-- ================= MELODY AI ================= -->
 <div id="melody-ai-box"
   class="mb-8 rounded-3xl border border-emerald-500/20 bg-gradient-to-br from-emerald-500/10 via-zinc-900 to-zinc-950 p-5 md:p-6 shadow-xl">
@@ -274,10 +301,31 @@ em-emoji-picker {
       </div>
     </div>
 
-  </div>
-
-  <!-- MAIN MUSIC PLAYER (BOTTOM) -->
- <div id="player"
+    <!-- MELODY RIGHT SIDEBAR -->
+    <aside id="melody-right-sidebar" class="hidden xl:flex flex-col">
+      <section class="melody-right-section">
+        <div class="melody-section-heading">
+          <div>
+            <span class="melody-kicker">YOUR DAILY MIX</span>
+            <h2>Recommended Songs</h2>
+          </div>
+          <button type="button" class="melody-icon-btn" onclick="fetchSongs()" title="Làm mới">
+            <i class="fas fa-rotate"></i>
+          </button>
+        </div>
+        <div id="melody-right-recommendations" class="melody-right-song-list">
+          <div class="melody-right-empty">Đang tải gợi ý âm nhạc...</div>
+        </div>
+      </section>
+      <section class="melody-now-playing-section">
+        <div class="melody-section-heading compact">
+          <div>
+            <span class="melody-kicker">LISTENING NOW</span>
+            <h2>Now Playing</h2>
+          </div>
+          <span class="melody-live-dot"></span>
+        </div>
+        <div id="player"
     class="fixed bottom-16 md:bottom-0 left-0 right-0 bg-zinc-900/95 backdrop-blur-xl border-t border-zinc-800 z-[40]">
     <div class="h-16 px-2 flex items-center justify-between gap-2">
         
@@ -305,6 +353,10 @@ em-emoji-picker {
         </div>
     </div>
 </div>
+      </section>
+    </aside>
+
+  </div>
 
   <!-- MOBILE NAVIGATION BAR -->
   <div
@@ -473,6 +525,7 @@ em-emoji-picker {
   <script type="module" src="js/melody3d.js"></script>
   <script src="js/voice.js"></script>
   <script src="js/app.js"></script>
+  <script src="js/dashboard-ui.js"></script>
 
   <!-- INTERNAL INITS -->
   <script>
