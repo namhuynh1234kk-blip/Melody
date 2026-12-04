@@ -2183,3 +2183,17 @@ body.melody-player-collapsed .melody-lyrics-panel{
     z-index: 1000 !important;
   }
 }
+
+
+/* Keep Melody AI away from both the playback timeline and speed selector. */
+@media (min-width: 769px) {
+  #melody-ai-widget {
+    top: 104px !important;
+    right: 24px !important;
+    bottom: auto !important;
+    left: auto !important;
+    width: 150px !important;
+    height: 160px !important;
+    z-index: 1000 !important;
+  }
+}
