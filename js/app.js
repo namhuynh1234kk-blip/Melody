@@ -6,8 +6,62 @@ let loadingSongs = false;
 
 window.isMusicPlaying = false;
 
-// Lịch sử hội thoại Melody AI
+// Lịch sử hội thoại Melody AI: tồn tại trong phiên đăng nhập hiện tại.
 window.aiConversation = [];
+function getMelodyAIChatStorageKey() {
+    let user = null;
+    try { user = JSON.parse(localStorage.getItem('user') || 'null'); } catch (_) {}
+    return 'melody_ai_chat_' + String(user?.id ?? user?.username ?? 'guest').trim().toLowerCase();
+}
+function saveMelodyAIConversation() {
+    try { sessionStorage.setItem(getMelodyAIChatStorageKey(), JSON.stringify(window.aiConversation || [])); }
+    catch (error) { console.warn('Không thể lưu lịch sử Melody AI:', error); }
+}
+function appendMelodyAIChatMessage(role, content) {
+    const result = document.getElementById('ai-result');
+    if (!result) return null;
+    const isUser = role === 'user';
+    const row = document.createElement('div');
+    row.className = isUser ? 'flex justify-end items-start gap-2.5' : 'flex justify-start items-start gap-2.5';
+    if (!isUser) {
+        const avatar = document.createElement('div');
+        avatar.className = 'w-8 h-8 rounded-[11px] bg-emerald-500/10 text-emerald-400 flex items-center justify-center shrink-0 mt-1';
+        avatar.innerHTML = '<i class="fas fa-wand-magic-sparkles text-[11px]"></i>';
+        row.appendChild(avatar);
+    }
+    const bubble = document.createElement('div');
+    bubble.className = isUser
+        ? 'max-w-[84%] bg-emerald-500 text-[#06130e] rounded-[18px] rounded-tr-[5px] px-3.5 py-3 text-[13px] leading-[1.55] shadow-sm whitespace-pre-wrap break-words'
+        : 'max-w-[84%] bg-[#17171b] border border-white/[.055] text-zinc-200 rounded-[18px] rounded-tl-[5px] px-3.5 py-3 text-[13px] leading-[1.55] shadow-sm whitespace-pre-wrap break-words';
+    bubble.textContent = String(content ?? '');
+    row.appendChild(bubble);
+    if (isUser) {
+        const avatar = document.createElement('div');
+        avatar.className = 'w-8 h-8 rounded-full bg-zinc-700 text-white flex items-center justify-center shrink-0 mt-1 text-[11px]';
+        avatar.innerHTML = '<i class="fas fa-user"></i>';
+        row.appendChild(avatar);
+    }
+    result.appendChild(row);
+    result.scrollTop = result.scrollHeight;
+    return row;
+}
+function renderMelodyAIConversation() {
+    const result = document.getElementById('ai-result');
+    if (!result || !Array.isArray(window.aiConversation) || !window.aiConversation.length) return;
+    result.innerHTML = '';
+    window.aiConversation.forEach(item => {
+        if (item && (item.role === 'user' || item.role === 'assistant')) appendMelodyAIChatMessage(item.role, item.content);
+    });
+    result.scrollTop = result.scrollHeight;
+}
+function restoreMelodyAIConversation() {
+    try {
+        const saved = sessionStorage.getItem(getMelodyAIChatStorageKey());
+        const parsed = saved ? JSON.parse(saved) : [];
+        window.aiConversation = Array.isArray(parsed) ? parsed : [];
+    } catch (error) { window.aiConversation = []; console.warn('Không thể khôi phục lịch sử Melody AI:', error); }
+    renderMelodyAIConversation();
+}
 
 document.addEventListener('DOMContentLoaded', () => {
     window.songs = [];
@@ -25,6 +79,7 @@ document.addEventListener('DOMContentLoaded', () => {
     initPlayerUI();
 
     loadHome();
+    restoreMelodyAIConversation();
     updateGreeting();
     fetchSongs();
     checkAdmin();
@@ -2120,14 +2175,10 @@ async function createAIPlaylist() {
         handleMelodyLocalPlayerCommand(message);
 
     if (localCommand.handled) {
+        window.aiConversation.push({ role: 'user', content: message }, { role: 'assistant', content: localCommand.message });
+        saveMelodyAIConversation();
         result.classList.remove('hidden');
-
-        result.innerHTML = `
-            <div class="bg-zinc-900 border border-zinc-800 rounded-2xl px-4 py-3 text-sm text-zinc-200">
-                ✓ ${escapeHtml(localCommand.message)}
-            </div>
-        `;
-
+        renderMelodyAIConversation();
         window.melodyAI3D?.setState('done');
 
         setTimeout(() => {
@@ -2184,18 +2235,13 @@ async function createAIPlaylist() {
 
 
     result.classList.remove('hidden');
-
-    result.innerHTML = `
-        <div class="flex items-center gap-3 text-zinc-400 text-sm py-3">
-
-            <i class="fas fa-wand-magic-sparkles text-emerald-400"></i>
-
-            <span>
-                Melody AI đang suy nghĩ...
-            </span>
-
-        </div>
-    `;
+    saveMelodyAIConversation();
+    renderMelodyAIConversation();
+    const thinkingRow = document.createElement('div');
+    thinkingRow.className = 'flex items-center gap-3 text-zinc-400 text-sm py-3';
+    thinkingRow.innerHTML = '<i class="fas fa-wand-magic-sparkles text-emerald-400"></i><span>Melody AI đang suy nghĩ...</span>';
+    result.appendChild(thinkingRow);
+    result.scrollTop = result.scrollHeight;
 
 
     try {
@@ -2287,44 +2333,8 @@ async function createAIPlaylist() {
             });
 
 
-            result.innerHTML = `
-
-                <div class="mb-4">
-
-                    <div class="flex items-center gap-3 mb-3">
-
-                        <div
-                            class="w-9 h-9 rounded-xl bg-emerald-500/15 flex items-center justify-center"
-                        >
-                            <i class="fas fa-wand-magic-sparkles text-emerald-400"></i>
-                        </div>
-
-
-                        <div>
-
-                            <p class="text-white font-semibold">
-                                Melody AI
-                            </p>
-
-                            <p class="text-xs text-zinc-500">
-                                Cần thêm một chút thông tin
-                            </p>
-
-                        </div>
-
-                    </div>
-
-
-                    <div
-                        class="bg-zinc-900 border border-zinc-800 rounded-2xl px-4 py-3 text-sm text-zinc-200"
-                    >
-                        ${escapeHtml(question)}
-                    </div>
-
-                </div>
-
-            `;
-
+            saveMelodyAIConversation();
+            renderMelodyAIConversation();
 
             input.placeholder =
                 'Trả lời Melody AI...';
@@ -2424,20 +2434,10 @@ async function createAIPlaylist() {
 
         if (filteredSongs.length === 0) {
 
-            result.innerHTML = `
-
-                <div
-                    class="text-zinc-400 text-sm py-3"
-                >
-
-                    😢 ${escapeHtml(
-                        data.message ||
-                        'Không tìm thấy bài phù hợp trong thư viện MelodyVN.'
-                    )}
-
-                </div>
-
-            `;
+            const noSongsMessage = data.message || 'Không tìm thấy bài phù hợp trong thư viện MelodyVN.';
+            window.aiConversation.push({ role: 'assistant', content: noSongsMessage });
+            saveMelodyAIConversation();
+            renderMelodyAIConversation();
 
             window.melodyAI3D?.setState('sad');
 
@@ -2649,85 +2649,17 @@ if (data.action === 'append') {
          * =========================================================
          */
 
-        result.innerHTML = `
+        const playlistSummary = `Đã tạo playlist gồm ${filteredSongs.length} bài. ${moodText}`;
+        window.aiConversation.push({ role: 'assistant', content: playlistSummary });
+        saveMelodyAIConversation();
+        renderMelodyAIConversation();
+        const playlistMessage = document.createElement('div');
+        playlistMessage.className = 'ml-10 mr-2 mb-3 p-3 rounded-2xl border border-emerald-500/15 bg-emerald-500/[.05]';
+        playlistMessage.innerHTML = '<p class="text-xs text-emerald-300 font-semibold mb-2">🎧 Playlist vừa tạo</p><div id="ai-song-list" class="grid grid-cols-2 sm:grid-cols-3 gap-3 max-h-56 overflow-y-auto pr-1"></div>';
+        result.appendChild(playlistMessage);
+        result.scrollTop = result.scrollHeight;
 
-            <div class="mb-4">
-
-                <div
-                    class="flex items-center justify-between gap-3"
-                >
-
-                    <div>
-
-                        <p
-                            class="text-white font-semibold"
-                        >
-                            🎧 Playlist dành cho bạn
-                        </p>
-
-
-                        <p
-                            class="text-xs text-zinc-400 mt-1"
-                        >
-
-                            ${moodText}
-
-                            ${
-                                descriptionParts.length
-
-                                    ? ` · ${
-                                        descriptionParts.join(
-                                            ' · '
-                                        )
-                                    }`
-
-                                    : ''
-                            }
-
-                            · ${filteredSongs.length} bài
-
-                        </p>
-
-                    </div>
-
-
-                    <button
-                        onclick="closeMelodyAI()"
-                        class="text-zinc-500 hover:text-white"
-                        title="Đóng"
-                    >
-
-                        <i class="fas fa-xmark"></i>
-
-                    </button>
-
-                </div>
-
-            </div>
-
-
-            <div
-                id="ai-song-list"
-                class="grid grid-cols-2 sm:grid-cols-3 gap-3 max-h-80 overflow-y-auto pr-1"
-            ></div>
-
-
-            <button
-                onclick="resetMelodyAIConversation()"
-                class="mt-3 w-full py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-zinc-300 text-xs transition"
-            >
-
-                <i class="fas fa-rotate-right mr-1"></i>
-
-                Tạo yêu cầu mới
-
-            </button>
-
-        `;
-
-
-        /*
-         * Render bài hát
+Render bài hát
          */
 
        renderCustomList(
@@ -2753,14 +2685,7 @@ if (
          * Ghi trạng thái vào conversation.
          */
 
-        window.aiConversation.push({
-
-            role: 'assistant',
-
-            content:
-                `Đã tạo playlist gồm ${filteredSongs.length} bài.`
-
-        });
+        saveMelodyAIConversation();
 
 
     } catch (err) {
@@ -2778,22 +2703,10 @@ if (
             }
         }, 1800);
 
-        result.innerHTML = `
-
-            <div
-                class="bg-red-500/10 border border-red-500/20 rounded-2xl p-3 text-sm text-red-300"
-            >
-
-                ❌ ${
-                    escapeHtml(
-                        err.message ||
-                        'Có lỗi xảy ra với Melody AI.'
-                    )
-                }
-
-            </div>
-
-        `;
+        const errorMessage = err.message || 'Có lỗi xảy ra với Melody AI.';
+        window.aiConversation.push({ role: 'assistant', content: '❌ ' + errorMessage });
+        saveMelodyAIConversation();
+        renderMelodyAIConversation();
 
     } finally {
 
@@ -2829,45 +2742,13 @@ window.addEventListener('load', () => {
 // ====================== RESET AI ======================
 
 function resetMelodyAIConversation() {
-
-    window.aiConversation = [];
-    window.melodyAI3D?.setState('idle');
-
-
-    const input =
-        document.getElementById(
-            'ai-mood-input'
-        );
-
-
-    const result =
-        document.getElementById(
-            'ai-result'
-        );
-
-
+    // Chỉ làm trống ô nhập; lịch sử chỉ bị xóa khi đăng xuất.
+    const input = document.getElementById('ai-mood-input');
     if (input) {
-
         input.value = '';
-
-        input.placeholder =
-            'Bạn muốn nghe gì? Nói tự nhiên cho Melody AI biết...';
-
+        input.placeholder = 'Bạn muốn nghe gì? Nói tự nhiên cho Melody AI biết...';
+        input.focus();
     }
-
-
-    if (result) {
-
-        result.classList.add(
-            'hidden'
-        );
-
-        result.innerHTML = '';
-
-    }
-
-
-    input?.focus();
 }
 
 
@@ -4455,6 +4336,8 @@ function logout() {
         );
 
 
+        try { sessionStorage.removeItem(getMelodyAIChatStorageKey()); } catch (_) {}
+        window.aiConversation = [];
         localStorage.removeItem(
             'user'
         );
