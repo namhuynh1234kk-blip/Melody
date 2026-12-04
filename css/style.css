@@ -3013,3 +3013,18 @@ body.bg-zinc-950 {
 
 /* Do not reposition the floating AI mascot: its existing drag logic owns placement. */
 
+
+
+/* Chỉ tô xanh mục sidebar khi người dùng đang ở đúng trang đó.
+   Trang chủ mặc định không tự highlight mục Khám phá. */
+#desktop-sidebar nav a:first-child {
+  color: #aab5b4 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+#desktop-sidebar nav a.desktop-nav-active {
+  color: #ecfdf5 !important;
+  background: linear-gradient(90deg, rgba(16,185,129,.17), rgba(16,185,129,.045)) !important;
+  box-shadow: inset 2px 0 0 #10b981 !important;
+}
