@@ -14,7 +14,7 @@ function getMelodyAIChatStorageKey() {
     return 'melody_ai_chat_' + String(user?.id ?? user?.username ?? 'guest').trim().toLowerCase();
 }
 function saveMelodyAIConversation() {
-    try { sessionStorage.setItem(getMelodyAIChatStorageKey(), JSON.stringify(window.aiConversation || [])); }
+    try { localStorage.setItem(getMelodyAIChatStorageKey(), JSON.stringify(window.aiConversation || [])); }
     catch (error) { console.warn('Không thể lưu lịch sử Melody AI:', error); }
 }
 function appendMelodyAIChatMessage(role, content) {
@@ -56,7 +56,7 @@ function renderMelodyAIConversation() {
 }
 function restoreMelodyAIConversation() {
     try {
-        const saved = sessionStorage.getItem(getMelodyAIChatStorageKey());
+        const saved = localStorage.getItem(getMelodyAIChatStorageKey());
         const parsed = saved ? JSON.parse(saved) : [];
         window.aiConversation = Array.isArray(parsed) ? parsed : [];
     } catch (error) { window.aiConversation = []; console.warn('Không thể khôi phục lịch sử Melody AI:', error); }
@@ -4336,7 +4336,7 @@ function logout() {
         );
 
 
-        try { sessionStorage.removeItem(getMelodyAIChatStorageKey()); } catch (_) {}
+        try { localStorage.removeItem(getMelodyAIChatStorageKey()); } catch (_) {}
         window.aiConversation = [];
         localStorage.removeItem(
             'user'
