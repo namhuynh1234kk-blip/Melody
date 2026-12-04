@@ -3028,3 +3028,117 @@ body.bg-zinc-950 {
   background: linear-gradient(90deg, rgba(16,185,129,.17), rgba(16,185,129,.045)) !important;
   box-shadow: inset 2px 0 0 #10b981 !important;
 }
+
+
+/* ================= MOBILE PLAYER CONTROLS RESTORE =================
+   Restore the existing timeline and player options on small screens.
+   Uses the existing player DOM/IDs and existing JavaScript handlers. */
+@media (max-width: 768px) {
+  #player {
+    height: 142px !important;
+    min-height: 142px !important;
+    bottom: 64px !important;
+    padding: 7px 10px !important;
+  }
+
+  #player .player-shell {
+    min-height: 126px !important;
+    height: 126px !important;
+    grid-template-columns: minmax(0, 1fr) auto !important;
+    grid-template-rows: 48px 25px 43px !important;
+    align-content: center !important;
+    gap: 3px 8px !important;
+  }
+
+  #player .player-track-info {
+    grid-column: 1 !important;
+    grid-row: 1 !important;
+    min-width: 0 !important;
+  }
+
+  #player .player-cover-wrap,
+  #player .player-cover-wrap img {
+    width: 42px !important;
+    height: 42px !important;
+  }
+
+  #player .player-main {
+    grid-column: 2 !important;
+    grid-row: 1 !important;
+    min-width: 102px !important;
+  }
+
+  #player .player-controls {
+    justify-content: flex-end !important;
+    gap: 10px !important;
+  }
+
+  #player .player-controls #play-btn {
+    width: 36px !important;
+    height: 36px !important;
+  }
+
+  #player .player-progress {
+    display: flex !important;
+    grid-column: 1 / -1 !important;
+    grid-row: 2 !important;
+    width: 100% !important;
+    max-width: none !important;
+    min-width: 0 !important;
+    gap: 6px !important;
+    font-size: 9px !important;
+  }
+
+  #player .player-progress input[type="range"] {
+    display: block !important;
+    flex: 1 1 auto !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    height: 4px !important;
+  }
+
+  #player .player-options {
+    display: flex !important;
+    grid-column: 1 / -1 !important;
+    grid-row: 3 !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    justify-content: space-between !important;
+    align-items: center !important;
+    gap: 5px !important;
+    overflow: visible !important;
+  }
+
+  #player .player-option {
+    display: flex !important;
+    align-items: center !important;
+    gap: 4px !important;
+    min-width: 0 !important;
+  }
+
+  #player #speed-control {
+    min-width: 48px !important;
+    width: 50px !important;
+    min-height: 28px !important;
+    height: 28px !important;
+    padding: 2px 4px !important;
+    font-size: 10px !important;
+  }
+
+  #player #volume-control {
+    display: block !important;
+    width: 48px !important;
+    min-width: 38px !important;
+    height: 4px !important;
+  }
+
+  #player .player-options > button {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    flex: 0 0 27px !important;
+    width: 27px !important;
+    height: 30px !important;
+    font-size: 13px !important;
+  }
+}
