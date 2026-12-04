@@ -2173,3 +2173,13 @@ body.melody-player-collapsed .melody-lyrics-panel{
     animation-duration: 4s;
   }
 }
+
+
+/* Fix: keep the floating Melody AI mascot clear of the playback-speed control. */
+@media (min-width: 769px) {
+  #melody-ai-widget {
+    right: clamp(480px, 36vw, 620px) !important;
+    bottom: 8px !important;
+    z-index: 1000 !important;
+  }
+}
