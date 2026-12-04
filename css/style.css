@@ -2613,3 +2613,403 @@ body.bg-zinc-950 {
   }
 }
 
+/* ==========================================================
+   MELODY — SPOTIFY-INSPIRED PRESENTATION
+   Existing UI only: no new panels, data, buttons or features.
+   Keep current IDs and JavaScript handlers untouched.
+   ========================================================== */
+
+@media (min-width: 769px) {
+  #desktop-sidebar {
+    width: 236px !important;
+    padding: 28px 18px !important;
+    background: linear-gradient(180deg, #09131c 0%, #080d13 100%) !important;
+    border-right: 1px solid rgba(148,163,184,.12) !important;
+  }
+
+  #desktop-sidebar #logo-home {
+    font-size: 1.65rem !important;
+    letter-spacing: -.045em;
+    margin-bottom: 34px !important;
+  }
+
+  #desktop-sidebar nav {
+    display: flex;
+    flex-direction: column;
+    gap: 8px !important;
+  }
+
+  #desktop-sidebar nav a {
+    min-height: 43px;
+    padding: 10px 12px !important;
+    border-radius: 9px;
+    font-size: 14px !important;
+    color: #aab4bf !important;
+    transition: background .18s ease, color .18s ease;
+  }
+
+  #desktop-sidebar nav a:hover {
+    color: #fff !important;
+    background: rgba(255,255,255,.07);
+  }
+
+  #desktop-sidebar nav a:first-child {
+    color: #fff !important;
+    background: linear-gradient(90deg, rgba(29,185,84,.20), rgba(29,185,84,.07));
+    box-shadow: inset 3px 0 #1db954;
+  }
+}
+
+/* Main content remains the existing Discover screen */
+#main-content {
+  background:
+    radial-gradient(ellipse at 50% -15%, rgba(37,75,111,.24), transparent 48%),
+    linear-gradient(180deg, #101d2b 0%, #0c141d 34%, #090f15 100%) !important;
+}
+
+#main-content > div {
+  max-width: 1600px;
+  padding: 30px clamp(18px, 3vw, 46px) 150px !important;
+}
+
+#main-content #greeting-text {
+  font-size: clamp(25px, 2.6vw, 36px) !important;
+  font-weight: 800;
+  letter-spacing: -.04em;
+  color: #f5f8fb;
+}
+
+#main-content > div > p {
+  color: #9aa8b6 !important;
+}
+
+/* Reuse the current Melody AI mood box; do not create a new AI panel */
+#melody-ai-box {
+  border-color: rgba(29,185,84,.22) !important;
+  border-radius: 16px !important;
+  background: linear-gradient(115deg, rgba(22,49,51,.95), rgba(14,25,35,.96) 65%, rgba(12,19,28,.98)) !important;
+  box-shadow: 0 14px 34px rgba(0,0,0,.22) !important;
+}
+
+/* Existing recommendation carousel: Spotify-like compact cover tiles */
+.melody-recommend-header h2 {
+  font-size: 22px !important;
+  letter-spacing: -.025em;
+}
+
+.melody-recommend-list {
+  gap: 18px !important;
+  padding: 0 2px 12px !important;
+}
+
+.melody-recommend-card {
+  flex-basis: 176px !important;
+  width: 176px !important;
+  min-width: 176px !important;
+  padding: 12px !important;
+  border-radius: 9px;
+  background: rgba(255,255,255,.035);
+  transition: background .2s ease;
+}
+
+.melody-recommend-card:hover {
+  background: rgba(255,255,255,.085);
+}
+
+.melody-recommend-cover-wrap {
+  width: 152px !important;
+  height: 152px !important;
+  border-radius: 6px !important;
+}
+
+.melody-recommend-title {
+  margin-top: 12px !important;
+  font-size: 14px !important;
+  font-weight: 700 !important;
+}
+
+.melody-recommend-artist {
+  font-size: 12px !important;
+  color: #a2acb6 !important;
+}
+
+/* Existing song list becomes a clean track table/list instead of large cards */
+#song-list {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 4px !important;
+  margin-top: 14px;
+}
+
+#song-list > .song-card {
+  display: grid !important;
+  grid-template-columns: 58px minmax(0, 1fr) auto;
+  align-items: center;
+  min-height: 76px;
+  padding: 8px 12px !important;
+  border: 1px solid transparent !important;
+  border-radius: 8px !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  transform: none !important;
+  overflow: hidden;
+}
+
+#song-list > .song-card:hover {
+  background: rgba(255,255,255,.075) !important;
+  border-color: rgba(255,255,255,.035) !important;
+  box-shadow: none !important;
+}
+
+#song-list > .song-card > div:first-child {
+  position: relative;
+  width: 54px !important;
+  height: 54px !important;
+  aspect-ratio: 1 / 1;
+  border-radius: 5px;
+  overflow: hidden;
+}
+
+#song-list > .song-card > div:first-child > img {
+  width: 100% !important;
+  height: 100% !important;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+}
+
+#song-list > .song-card > div:nth-child(2) {
+  min-width: 0;
+  padding: 0 16px !important;
+}
+
+#song-list > .song-card > div:nth-child(2) p:first-child {
+  color: #f4f7fa !important;
+  font-size: 14px !important;
+  font-weight: 600 !important;
+}
+
+#song-list > .song-card > div:nth-child(2) p:last-child {
+  margin-top: 4px;
+  color: #9aa8b6 !important;
+  font-size: 12px !important;
+}
+
+#song-list > .song-card > div:last-child {
+  position: static !important;
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center;
+  gap: 8px !important;
+  opacity: .72;
+  padding-left: 8px;
+}
+
+#song-list > .song-card > div:last-child button {
+  width: 34px !important;
+  height: 34px !important;
+  border-radius: 50% !important;
+  background: transparent !important;
+  color: #d7e0e8;
+}
+
+#song-list > .song-card > div:last-child button:hover {
+  background: rgba(255,255,255,.10) !important;
+  color: #1ed760;
+}
+
+#song-list > .song-card > div:last-child button:nth-child(n+2) {
+  display: none;
+}
+
+#song-list > .song-card:hover > div:last-child button:nth-child(n+2) {
+  display: flex;
+}
+
+/* Actual player markup is .player-shell generated by js/player.js */
+#player {
+  min-height: 104px !important;
+  padding: 8px 24px !important;
+  background: rgba(8,15,21,.97) !important;
+  border-top: 1px solid rgba(148,163,184,.16) !important;
+  box-shadow: 0 -12px 36px rgba(0,0,0,.32) !important;
+  backdrop-filter: blur(18px);
+}
+
+#player .player-shell {
+  width: 100%;
+  max-width: 1580px;
+  min-height: 84px;
+  margin: 0 auto;
+  display: grid !important;
+  grid-template-columns: minmax(220px, 1fr) minmax(300px, 1.25fr) minmax(260px, 1fr);
+  align-items: center;
+  gap: 26px;
+}
+
+#player .player-track-info {
+  min-width: 0;
+  gap: 13px !important;
+}
+
+#player .player-cover-wrap,
+#player .player-cover-wrap img {
+  width: 58px !important;
+  height: 58px !important;
+}
+
+#player .player-cover-wrap img {
+  border-radius: 6px !important;
+}
+
+#player .player-eyebrow {
+  color: #1ed760 !important;
+  font-size: 8px !important;
+  letter-spacing: .13em;
+}
+
+#player #now-title {
+  color: #f5f8fb !important;
+  font-size: 13px !important;
+}
+
+#player #now-artist {
+  color: #a1adb9 !important;
+  font-size: 11px !important;
+}
+
+#player .player-main {
+  min-width: 0;
+  gap: 7px !important;
+}
+
+#player .player-controls {
+  gap: 24px !important;
+}
+
+#player .player-controls button,
+#player .player-options > button {
+  color: #c2cbd4 !important;
+}
+
+#player .player-controls button:hover,
+#player .player-options > button:hover {
+  color: #1ed760 !important;
+}
+
+#player .player-controls #play-btn {
+  width: 42px !important;
+  height: 42px !important;
+  background: #f5f7f8 !important;
+  color: #101820 !important;
+}
+
+#player .player-progress {
+  width: 100%;
+  max-width: 600px;
+  gap: 9px !important;
+  color: #a1adb9 !important;
+  font-size: 10px !important;
+}
+
+#player .player-progress input,
+#player #volume-control {
+  accent-color: #1ed760 !important;
+}
+
+#player .player-options {
+  justify-content: flex-end;
+  gap: 13px !important;
+}
+
+#player #speed-control {
+  min-width: 60px !important;
+  min-height: 32px !important;
+  border-radius: 6px !important;
+  background: rgba(255,255,255,.07) !important;
+  border: 1px solid rgba(255,255,255,.12) !important;
+  color: #e7edf2 !important;
+}
+
+#player #volume-control {
+  width: 84px !important;
+}
+
+@media (max-width: 900px) {
+  #player .player-shell {
+    grid-template-columns: minmax(160px, .8fr) minmax(190px, 1.2fr);
+    gap: 12px;
+  }
+
+  #player .player-options {
+    display: none !important;
+  }
+}
+
+@media (max-width: 768px) {
+  #main-content > div {
+    padding: 20px 14px 230px !important;
+  }
+
+  #song-list > .song-card {
+    grid-template-columns: 48px minmax(0, 1fr) auto;
+    min-height: 66px;
+    padding: 6px 4px !important;
+  }
+
+  #song-list > .song-card > div:first-child {
+    width: 46px !important;
+    height: 46px !important;
+  }
+
+  #song-list > .song-card > div:nth-child(2) {
+    padding: 0 10px !important;
+  }
+
+  #song-list > .song-card > div:last-child {
+    gap: 0 !important;
+    padding-left: 0;
+  }
+
+  #song-list > .song-card > div:last-child button {
+    width: 30px !important;
+    height: 30px !important;
+  }
+
+  #player {
+    min-height: 88px !important;
+    padding: 6px 10px !important;
+  }
+
+  #player .player-shell {
+    min-height: 72px;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px;
+  }
+
+  #player .player-cover-wrap,
+  #player .player-cover-wrap img {
+    width: 44px !important;
+    height: 44px !important;
+  }
+
+  #player .player-main {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  #player .player-progress {
+    display: none !important;
+  }
+
+  #player .player-controls {
+    gap: 11px !important;
+  }
+
+  #player .player-controls #play-btn {
+    width: 38px !important;
+    height: 38px !important;
+  }
+}
+
+/* Do not reposition the floating AI mascot: its existing drag logic owns placement. */
+
