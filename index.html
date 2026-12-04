@@ -95,18 +95,18 @@ em-emoji-picker {
 
     <!-- SIDEBAR (DESKTOP) -->
     <div id="desktop-sidebar" class="hidden md:flex w-64 bg-black p-6 flex-col border-r border-zinc-800 shrink-0">
-      <h1 id="logo-home" class="text-3xl font-bold text-emerald-500 mb-8 cursor-pointer select-none" onclick="goHome()">
+      <h1 id="logo-home" class="text-3xl font-bold text-emerald-500 mb-8 cursor-pointer select-none" onclick="setDesktopNavActive(null); goHome()">
         ♪ MelodyVN
       </h1>
 
       <nav class="space-y-6">
-        <a href="#" onclick="showDiscover()" class="flex items-center gap-3 text-lg hover:text-emerald-400">
+        <a href="#" onclick="setDesktopNavActive(this); showDiscover()" class="flex items-center gap-3 text-lg hover:text-emerald-400">
           <i class="fas fa-home"></i> Khám phá
         </a>
-        <a href="#" onclick="showLibrary()" class="flex items-center gap-3 text-lg hover:text-emerald-400">
+        <a href="#" onclick="setDesktopNavActive(this); showLibrary()" class="flex items-center gap-3 text-lg hover:text-emerald-400">
           <i class="fas fa-heart"></i> Thư viện
         </a>
-        <a href="#" onclick="showListeningHistory()" class="flex items-center gap-3 text-lg hover:text-emerald-400">
+        <a href="#" onclick="setDesktopNavActive(this); showListeningHistory()" class="flex items-center gap-3 text-lg hover:text-emerald-400">
           <i class="fas fa-clock-rotate-left"></i> Lịch sử nghe
         </a>
       </nav><br>
@@ -636,6 +636,13 @@ em-emoji-picker {
 
     Object.assign(window, { openRoomModal, closeRoomModal, checkAdmin });
     window.onload = checkAdmin;
+
+    function setDesktopNavActive(btn) {
+      document.querySelectorAll('#desktop-sidebar nav a').forEach(link => {
+        link.classList.remove('desktop-nav-active');
+      });
+      if (btn) btn.classList.add('desktop-nav-active');
+    }
 
     function setActiveMobileNav(btn) {
       document.querySelectorAll('.mobile-nav-btn').forEach(b => b.classList.remove('active-mobile-nav'));
