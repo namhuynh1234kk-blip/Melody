@@ -4212,6 +4212,9 @@ async function login() {
     }
 }
 
+// Expose explicitly for the inline onclick="login()" in index.html.
+window.login = login;
+
 
 async function register() {
 
