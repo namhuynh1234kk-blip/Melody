@@ -51,19 +51,36 @@ async function trackMelodyPlay(song) {
     }
 }
 
+function getListeningHistoryPlaybackSeconds() {
+    const song = window.songs?.[currentSongIndex];
+    const src = String(song?.src || '').toLowerCase();
+    const isYoutube = src.includes('youtube.com') || src.includes('youtu.be');
+
+    // Chỉ đọc đúng nguồn đang phát; audio có thể vẫn tồn tại khi phát YouTube.
+    if (isYoutube) {
+        if (youtubePlayer?.getCurrentTime) {
+            try {
+                const seconds = Number(youtubePlayer.getCurrentTime());
+                return Number.isFinite(seconds) ? Math.max(0, Math.floor(seconds)) : 0;
+            } catch (_) {}
+        }
+        return 0;
+    }
+
+    if (audio && Number.isFinite(audio.currentTime)) {
+        return Math.max(0, Math.floor(audio.currentTime));
+    }
+
+    return 0;
+}
+
 async function updateListeningHistoryProgress(completed = false, force = false) {
     if (!currentListeningHistoryId) return;
 
     const now = Date.now();
-    if (!force && now - lastHistoryProgressSentAt < 15000) return;
+    if (!force && now - lastHistoryProgressSentAt < 10000) return;
 
-    let seconds = 0;
-    if (audio && Number.isFinite(audio.currentTime)) {
-        seconds = Math.floor(audio.currentTime);
-    } else if (youtubePlayer?.getCurrentTime) {
-        try { seconds = Math.floor(youtubePlayer.getCurrentTime() || 0); } catch (_) {}
-    }
-
+    const seconds = getListeningHistoryPlaybackSeconds();
     if (seconds < 1 && !completed) return;
 
     lastHistoryProgressSentAt = now;
@@ -104,6 +121,13 @@ function initPlayer() {
         handleSongEnded();
     });
 audio.addEventListener('error', () => { alert("Không phát được file MP3 này"); });
+
+    // YouTube không phát event timeupdate như MP3, nên cần timer riêng.
+    if (!window.__melodyListeningHistoryTimer) {
+        window.__melodyListeningHistoryTimer = setInterval(() => {
+            if (isPlaying) updateListeningHistoryProgress(false);
+        }, 10000);
+    }
 }
 
 // ====================== PLAYER UI ======================
@@ -632,7 +656,10 @@ function playYouTube(url, startTime = 0, isResume = false) {
                 },
                 onStateChange: async (e) => {
                     if (e.data === YT.PlayerState.PLAYING) {
+                        isPlaying = true;
                         trackMelodyPlay(window.songs[currentSongIndex]);
+                    } else if (e.data === YT.PlayerState.PAUSED) {
+                        updateListeningHistoryProgress(false, true);
                     } else if (e.data === YT.PlayerState.ENDED) {
                         await updateListeningHistoryProgress(true, true);
                         handleSongEnded();
@@ -707,6 +734,8 @@ function getRoomPlaybackTime() {
 function pausePlayback() {
   if (window.currentRoom && !window.isRoomDJ) return false;
   const wasPlaying = isPlaying;
+  // Gửi mốc nghe cuối cùng trước khi dừng player.
+  updateListeningHistoryProgress(false, true);
   try { audio?.pause(); } catch (_) {}
   try { youtubePlayer?.pauseVideo?.(); } catch (_) {}
   isPlaying = false;
