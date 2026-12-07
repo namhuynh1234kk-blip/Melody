@@ -1,0 +1,383 @@
+/* MelodyVN — Mobile layout pass
+   Presentation-only overrides. Desktop and application logic are untouched. */
+@media (max-width: 768px) {
+  :root {
+    --melody-mobile-nav: 64px;
+    --melody-mobile-player: 142px;
+    --melody-mobile-safe: env(safe-area-inset-bottom, 0px);
+  }
+
+  html, body {
+    width: 100%;
+    min-width: 320px;
+    overflow: hidden;
+    overscroll-behavior: none;
+  }
+
+  body {
+    padding-bottom: 0;
+  }
+
+  /* Keep the scrollable page between the viewport edges; overlays get
+     their own reserved space so the last song card remains reachable. */
+  #main-content {
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+    min-height: 0;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 0 !important;
+  }
+
+  #main-content > div {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    padding: 20px 14px calc(var(--melody-mobile-nav) + var(--melody-mobile-player) + 34px + var(--melody-mobile-safe)) !important;
+  }
+
+  #greeting-text {
+    font-size: clamp(25px, 7vw, 32px) !important;
+    line-height: 1.15 !important;
+    margin-bottom: 6px !important;
+  }
+
+  #main-content > div > p {
+    margin-bottom: 18px !important;
+    font-size: 13px;
+    line-height: 1.5;
+  }
+
+  #melody-ai-box {
+    margin-bottom: 22px !important;
+    padding: 16px !important;
+    border-radius: 18px !important;
+  }
+
+  #melody-ai-box > div:first-child {
+    gap: 10px !important;
+    margin-bottom: 14px !important;
+  }
+
+  #melody-ai-box > div:first-child > div:first-child {
+    width: 40px !important;
+    height: 40px !important;
+    flex: 0 0 40px;
+  }
+
+  #melody-ai-box h3 { font-size: 16px !important; }
+  #melody-ai-box p { font-size: 11px !important; line-height: 1.4; }
+
+  #melody-ai-box > div:nth-child(2) {
+    display: flex;
+    flex-direction: column;
+    gap: 9px !important;
+  }
+
+  #melody-ai-box input {
+    width: 100%;
+    min-width: 0;
+    min-height: 46px !important;
+    font-size: 13px !important;
+  }
+
+  #melody-ai-box #ai-mood-btn {
+    width: 100%;
+    min-height: 44px !important;
+  }
+
+  #song-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 12px !important;
+    width: 100%;
+    min-width: 0;
+  }
+
+  #song-list > *,
+  .song-card {
+    min-width: 0 !important;
+    max-width: 100%;
+  }
+
+  .song-card {
+    border-radius: 15px !important;
+  }
+
+  .song-card > div:nth-child(2) {
+    padding: 10px !important;
+  }
+
+  .song-card > div:nth-child(2) p:first-child {
+    font-size: 12px !important;
+    line-height: 1.35 !important;
+    overflow-wrap: anywhere;
+  }
+
+  .song-card > div:nth-child(2) p:last-child {
+    font-size: 11px !important;
+  }
+
+  /* Fixed bottom navigation: account for iPhone/Android safe area. */
+  body > .fixed.md\:hidden,
+  .md\:hidden.fixed.bottom-0 {
+    height: calc(var(--melody-mobile-nav) + var(--melody-mobile-safe)) !important;
+    padding: 0 5px var(--melody-mobile-safe) !important;
+    z-index: 90 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-around !important;
+  }
+
+  .mobile-nav-btn {
+    min-width: 0 !important;
+    flex: 1 1 0 !important;
+    gap: 4px !important;
+    font-size: 9px !important;
+    line-height: 1.1;
+    white-space: nowrap;
+  }
+
+  .mobile-nav-btn i { font-size: 17px !important; }
+  #mobile-center-btn-box { flex: 0 0 42px !important; }
+
+  /* Compact three-row player: track + transport, timeline, playback tools. */
+  #player {
+    position: fixed !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: calc(var(--melody-mobile-nav) + var(--melody-mobile-safe)) !important;
+    width: 100% !important;
+    height: var(--melody-mobile-player) !important;
+    min-height: var(--melody-mobile-player) !important;
+    padding: 8px 12px 7px !important;
+    z-index: 85 !important;
+  }
+
+  #player .player-shell {
+    display: grid !important;
+    width: 100% !important;
+    height: 100% !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    margin: 0 !important;
+    grid-template-columns: minmax(0, 1fr) auto !important;
+    grid-template-rows: 48px 25px 34px !important;
+    gap: 4px 9px !important;
+    align-content: center !important;
+  }
+
+  #player .player-track-info {
+    grid-column: 1 !important;
+    grid-row: 1 !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 9px !important;
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+
+  #player .player-cover-wrap,
+  #player .player-cover-wrap img,
+  #player #now-cover {
+    width: 40px !important;
+    height: 40px !important;
+    flex: 0 0 40px !important;
+  }
+
+  #player .player-track-info > div:last-child {
+    display: block !important;
+    min-width: 0 !important;
+    overflow: hidden;
+  }
+
+  #player .player-eyebrow {
+    display: none !important;
+  }
+
+  #player #now-title {
+    display: block !important;
+    max-width: 100% !important;
+    font-size: 11px !important;
+    line-height: 1.3 !important;
+  }
+
+  #player #now-artist {
+    display: block !important;
+    margin-top: 2px;
+    font-size: 10px !important;
+    line-height: 1.2 !important;
+  }
+
+  #player .player-main {
+    grid-column: 2 !important;
+    grid-row: 1 !important;
+    min-width: 0 !important;
+    gap: 0 !important;
+  }
+
+  #player .player-controls {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: flex-end !important;
+    gap: clamp(8px, 2.5vw, 14px) !important;
+    white-space: nowrap;
+  }
+
+  #player .player-controls button {
+    font-size: 15px !important;
+    padding: 4px !important;
+  }
+
+  #player .player-controls #play-btn {
+    width: 36px !important;
+    height: 36px !important;
+    flex: 0 0 36px !important;
+  }
+
+  #player .player-progress {
+    display: flex !important;
+    grid-column: 1 / -1 !important;
+    grid-row: 2 !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    gap: 7px !important;
+    font-size: 9px !important;
+  }
+
+  #player .player-progress input {
+    min-width: 0 !important;
+    height: 4px !important;
+  }
+
+  #player .player-options {
+    display: flex !important;
+    grid-column: 1 / -1 !important;
+    grid-row: 3 !important;
+    justify-content: space-between !important;
+    align-items: center !important;
+    flex-wrap: nowrap !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    gap: 7px !important;
+  }
+
+  #player .player-option {
+    display: flex !important;
+    align-items: center !important;
+    gap: 5px !important;
+    min-width: 0 !important;
+  }
+
+  #player .player-option > i { font-size: 11px !important; }
+
+  #player #speed-control {
+    min-width: 49px !important;
+    width: auto !important;
+    min-height: 27px !important;
+    padding: 3px 5px !important;
+    font-size: 10px !important;
+  }
+
+  #player #volume-control {
+    width: clamp(42px, 15vw, 64px) !important;
+    min-width: 38px !important;
+  }
+
+  #player .player-options > button {
+    flex: 0 0 auto !important;
+    font-size: 14px !important;
+  }
+
+  #player .player-collapse-btn {
+    top: 4px !important;
+    right: 7px !important;
+    width: 25px !important;
+    height: 20px !important;
+    opacity: .55;
+  }
+
+  .player-show-btn {
+    bottom: calc(var(--melody-mobile-nav) + var(--melody-mobile-player) + 8px + var(--melody-mobile-safe)) !important;
+    z-index: 95 !important;
+  }
+
+  /* Melody AI avatar stays above the player; its chat panel fits the screen. */
+  #melody-ai-widget {
+    position: fixed !important;
+    right: 9px !important;
+    bottom: calc(var(--melody-mobile-nav) + var(--melody-mobile-player) + 8px + var(--melody-mobile-safe)) !important;
+    left: auto !important;
+    top: auto !important;
+    width: 76px !important;
+    height: 94px !important;
+    z-index: 100 !important;
+    pointer-events: none !important;
+  }
+
+  #melody-ai-widget #melody-ai-drag-btn {
+    position: absolute !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    width: 76px !important;
+    height: 94px !important;
+    pointer-events: auto !important;
+    touch-action: none !important;
+  }
+
+  #melody-ai-panel {
+    position: fixed !important;
+    left: 12px !important;
+    right: 12px !important;
+    bottom: calc(var(--melody-mobile-nav) + var(--melody-mobile-player) + 12px + var(--melody-mobile-safe)) !important;
+    top: 12px !important;
+    width: auto !important;
+    max-width: none !important;
+    height: auto !important;
+    min-height: 260px !important;
+    max-height: none !important;
+    border-radius: 18px !important;
+    transform-origin: bottom right !important;
+  }
+
+  #melody-ai-panel.hidden { display: none !important; }
+
+  /* Room view and dialogs must fit narrow screens without horizontal overflow. */
+  #music-room header { padding-left: 12px !important; padding-right: 12px !important; }
+  #music-room header > button:last-child {
+    padding: 8px 10px !important;
+    font-size: 11px !important;
+    white-space: nowrap;
+  }
+  #music-room main { padding: 14px !important; }
+  #music-room main > div > div:first-child {
+    align-items: flex-start !important;
+    gap: 8px !important;
+  }
+  #music-room main > div > div:first-child h2 { font-size: 16px !important; }
+  #music-room main > div > div:first-child span { font-size: 9px !important; }
+
+  #room-modal > div,
+  #login-modal > div,
+  #register-modal > div,
+  #add-song-modal > div,
+  #edit-song-modal > div {
+    width: calc(100vw - 24px) !important;
+    max-width: 430px !important;
+    max-height: calc(100dvh - 32px) !important;
+    overflow-y: auto !important;
+    padding: 20px !important;
+  }
+}
+
+@media (max-width: 380px) {
+  #main-content > div { padding-left: 11px !important; padding-right: 11px !important; }
+  #song-list { gap: 9px !important; }
+  #player { padding-left: 8px !important; padding-right: 8px !important; }
+  #player .player-controls { gap: 6px !important; }
+  #player .player-options { gap: 4px !important; }
+  #player .player-option > i { display: none !important; }
+  #player #volume-control { width: 38px !important; }
+  .mobile-nav-btn { font-size: 8px !important; }
+}
