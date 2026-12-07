@@ -587,3 +587,35 @@
     height: 66px !important;
   }
 }
+
+
+/* Desktop: pin Melody AI in the top-right corner, matching the mobile placement. */
+@media (min-width: 769px) {
+  #melody-ai-widget {
+    position: fixed !important;
+    top: 18px !important;
+    right: 12px !important;
+    bottom: auto !important;
+    left: auto !important;
+    width: 66px !important;
+    height: 82px !important;
+    z-index: 100000 !important;
+  }
+
+  #melody-ai-widget #melody-ai-drag-btn,
+  #melody-ai-widget .melody-ai-avatar-button,
+  #melody-ai-widget #melody-ai-avatar,
+  #melody-ai-widget .melody-ai-avatar,
+  #melody-ai-widget .melody-avatar-svg,
+  #melody-ai-widget .melody-ai-avatar canvas {
+    width: 66px !important;
+    height: 82px !important;
+  }
+
+  #melody-ai-widget .melody-ai-avatar-label {
+    top: auto !important;
+    bottom: -4px !important;
+    left: 50% !important;
+    transform: translateX(-50%) !important;
+  }
+}
