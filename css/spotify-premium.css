@@ -793,3 +793,84 @@ body > .fixed.inset-0.flex.overflow-hidden {
     font-size: 14px !important;
   }
 }
+
+
+/* ===== Melody AI mascot: compact launcher placement ===== */
+/* Desktop: dock the small mascot at the lower-right edge beside the player. */
+#melody-ai-widget {
+  position: fixed !important;
+  right: 8px !important;
+  bottom: 2px !important;
+  left: auto !important;
+  top: auto !important;
+  width: 66px !important;
+  height: 84px !important;
+  z-index: 100099 !important;
+  overflow: visible !important;
+  pointer-events: none !important;
+}
+#melody-ai-widget #melody-ai-drag-btn,
+#melody-ai-widget .melody-ai-avatar-button {
+  position: absolute !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  left: auto !important;
+  top: auto !important;
+  width: 66px !important;
+  height: 84px !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  pointer-events: auto !important;
+  transform-origin: bottom right !important;
+}
+#melody-ai-widget #melody-ai-avatar {
+  width: 66px !important;
+  height: 84px !important;
+  max-width: 66px !important;
+  max-height: 84px !important;
+}
+#melody-ai-widget .melody-ai-avatar-label {
+  transform: scale(.82);
+  transform-origin: bottom right;
+  right: 0 !important;
+  bottom: 100% !important;
+  white-space: nowrap !important;
+}
+#melody-ai-panel {
+  z-index: 100100 !important;
+}
+
+/* Mobile: move the launcher to the top-right, clear of the bottom player
+   and navigation. Keep the hit area compact so it doesn't cover controls. */
+@media (max-width: 768px) {
+  #melody-ai-widget {
+    top: 10px !important;
+    right: 10px !important;
+    bottom: auto !important;
+    left: auto !important;
+    width: 54px !important;
+    height: 70px !important;
+    z-index: 100099 !important;
+  }
+  #melody-ai-widget #melody-ai-drag-btn,
+  #melody-ai-widget .melody-ai-avatar-button {
+    top: 0 !important;
+    right: 0 !important;
+    bottom: auto !important;
+    left: auto !important;
+    width: 54px !important;
+    height: 70px !important;
+  }
+  #melody-ai-widget #melody-ai-avatar {
+    width: 54px !important;
+    height: 70px !important;
+    max-width: 54px !important;
+    max-height: 70px !important;
+  }
+  #melody-ai-widget .melody-ai-avatar-label {
+    display: none !important;
+  }
+  #melody-ai-panel {
+    transform-origin: center bottom !important;
+  }
+}
