@@ -871,13 +871,6 @@ body > .fixed.inset-0.flex.overflow-hidden {
     display: none !important;
   }
   #melody-ai-panel {
-    top: 88px !important;
-    right: 10px !important;
-    bottom: auto !important;
-    left: 10px !important;
-    width: auto !important;
-    max-width: none !important;
-    max-height: calc(100dvh - 104px) !important;
-    transform-origin: top right !important;
+    transform-origin: center bottom !important;
   }
 }
