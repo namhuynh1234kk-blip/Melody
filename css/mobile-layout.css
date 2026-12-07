@@ -442,7 +442,7 @@
 @media (max-width: 768px) {
   #melody-ai-widget {
     top: max(72px, calc(env(safe-area-inset-top, 0px) + 64px)) !important;
-    right: 70px !important;
+    right: 7px !important;
     bottom: auto !important;
     width: 46px !important;
     height: 58px !important;
