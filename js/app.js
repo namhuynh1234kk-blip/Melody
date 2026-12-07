@@ -2678,6 +2678,16 @@ if (data.action === 'append') {
 
         result.innerHTML = `
 
+            <!-- Phản hồi hội thoại của Melody AI -->
+            <div class="flex items-start gap-2.5 mb-4">
+                <div class="w-8 h-8 shrink-0 rounded-xl bg-emerald-500/15 text-emerald-400 flex items-center justify-center">
+                    <i class="fas fa-wand-magic-sparkles text-xs"></i>
+                </div>
+                <div class="max-w-[88%] rounded-2xl rounded-tl-[5px] bg-[#202024] border border-white/[.06] px-3.5 py-3 text-[13px] leading-relaxed text-zinc-200">
+                    Mình đã hiểu yêu cầu của bạn và tạo một playlist gồm <strong class="text-white">${filteredSongs.length} bài</strong>. Bạn có thể nghe ngay bên dưới hoặc nhắn tiếp để điều chỉnh gu nhạc nhé.
+                </div>
+            </div>
+
             <div class="mb-4">
 
                 <div
