@@ -1430,6 +1430,9 @@ function loadHome() {
         .querySelectorAll('#melody-ai-widget')
         .forEach(widget => widget.remove());
 
+    // Chat panel được portal trực tiếp ra body; dọn panel cũ khi render lại trang.
+    document.getElementById('melody-ai-panel')?.remove();
+
     mainContent.innerHTML = html;
 
     /*
@@ -1442,6 +1445,11 @@ function loadHome() {
 
     if (aiWidget) {
         document.body.appendChild(aiWidget);
+
+        // Tách panel chat khỏi wrapper kéo-thả. Wrapper mascot có kích thước nhỏ,
+        // panel dùng fixed theo viewport nên không bị lệch/cắt bởi widget cha.
+        const aiPanel = aiWidget.querySelector('#melody-ai-panel');
+        if (aiPanel) document.body.appendChild(aiPanel);
 
         // Khởi tạo kéo-thả + avatar 3D Melody AI
         initMelodyAIDrag();
@@ -1892,67 +1900,54 @@ function positionMelodyAIPanel() {
     const widget = document.getElementById('melody-ai-widget');
     const button = document.getElementById('melody-ai-drag-btn');
     const panel = document.getElementById('melody-ai-panel');
+    if (!panel) return;
 
-    if (!widget || !button || !panel) return;
+    const vw = document.documentElement.clientWidth || window.innerWidth;
+    const vh = window.innerHeight;
+    const mobile = vw <= 768;
+    const edge = mobile ? 12 : 20;
 
-    const viewportW = window.innerWidth;
-    const viewportH = window.innerHeight;
-    const isMobile = viewportW <= 768;
-    const edge = isMobile ? 10 : 16;
-    const gap = 12;
-    const botRect = button.getBoundingClientRect();
+    panel.style.position = 'fixed';
+    panel.style.zIndex = '100100';
+    panel.style.boxSizing = 'border-box';
+    panel.style.margin = '0';
+    panel.style.transformOrigin = mobile ? 'center bottom' : 'bottom right';
 
-    // Trên mobile, mở panel thành cửa sổ chat gần toàn màn hình,
-    // chừa chỗ cho player và thanh điều hướng phía dưới.
-    if (isMobile) {
-        const panelWidth = Math.max(260, viewportW - edge * 2);
-        const bottomReserved = viewportH <= 620 ? 132 : 158;
-        const panelHeight = Math.max(300, Math.min(500, viewportH - bottomReserved - 24));
-        const left = Math.max(edge, (viewportW - panelWidth) / 2);
-        const top = Math.max(12, viewportH - bottomReserved - panelHeight);
-
-        panel.style.position = 'fixed';
-        panel.style.width = panelWidth + 'px';
-        panel.style.maxWidth = 'calc(100vw - 20px)';
-        panel.style.height = panelHeight + 'px';
-        panel.style.maxHeight = 'calc(100dvh - 150px)';
-        panel.style.left = left + 'px';
-        panel.style.top = top + 'px';
+    if (mobile) {
+        // Cửa sổ chat nằm trọn trong viewport, chừa player và mobile navigation.
+        const reservedBottom = 64 + 132 + 12;
+        const width = Math.max(0, vw - edge * 2);
+        const height = Math.max(260, Math.min(460, vh - reservedBottom - 20));
+        panel.style.left = edge + 'px';
         panel.style.right = 'auto';
+        panel.style.top = Math.max(10, vh - reservedBottom - height) + 'px';
         panel.style.bottom = 'auto';
-        panel.style.zIndex = '100001';
+        panel.style.width = width + 'px';
+        panel.style.maxWidth = width + 'px';
+        panel.style.height = height + 'px';
+        panel.style.maxHeight = height + 'px';
         return;
     }
 
-    const panelWidth = Math.min(410, viewportW - edge * 2);
-    const panelHeight = Math.min(500, viewportH - edge * 2);
-    const spaceLeft = botRect.left - edge;
-    const spaceRight = viewportW - botRect.right - edge;
+    const rect = button?.getBoundingClientRect();
+    const width = Math.min(410, vw - edge * 2);
+    const height = Math.min(500, vh - edge * 2);
+    let left = rect ? rect.right - width : vw - width - edge;
+    let top = rect ? rect.top - height - 14 : vh - height - 120;
 
-    let left = spaceLeft >= panelWidth + gap
-        ? botRect.left - panelWidth - gap
-        : (spaceRight >= panelWidth + gap
-            ? botRect.right + gap
-            : botRect.left - panelWidth - gap);
+    left = Math.max(edge, Math.min(left, vw - width - edge));
+    if (top < edge) top = Math.min(vh - height - edge, (rect?.bottom || vh - 100) + 14);
+    top = Math.max(edge, Math.min(top, vh - height - edge));
 
-    left = Math.max(edge, Math.min(left, viewportW - panelWidth - edge));
-
-    let top = botRect.top - panelHeight - gap;
-    if (top < edge) top = botRect.bottom + gap;
-    top = Math.max(edge, Math.min(top, viewportH - panelHeight - edge));
-
-    panel.style.position = 'fixed';
-    panel.style.width = panelWidth + 'px';
-    panel.style.maxWidth = 'calc(100vw - 32px)';
-    panel.style.height = panelHeight + 'px';
-    panel.style.maxHeight = 'calc(100dvh - 32px)';
     panel.style.left = left + 'px';
-    panel.style.top = top + 'px';
     panel.style.right = 'auto';
+    panel.style.top = top + 'px';
     panel.style.bottom = 'auto';
-    panel.style.zIndex = '100001';
+    panel.style.width = width + 'px';
+    panel.style.maxWidth = width + 'px';
+    panel.style.height = height + 'px';
+    panel.style.maxHeight = height + 'px';
 }
-
 function openMelodyAI() {
 
     const panel = document.getElementById('melody-ai-panel');
