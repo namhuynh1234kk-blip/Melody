@@ -1462,154 +1462,85 @@ function clearQueue() {
 
 function setAIQueue(songs, autoPlay = true) {
 
-    if (
-        !Array.isArray(songs) ||
-        songs.length === 0
-    ) {
+    if (!Array.isArray(songs) || songs.length === 0) {
         return false;
     }
 
-    // Không cho AI điều khiển Listening Room
+    // Không cho AI điều khiển Listening Room.
     if (window.currentRoom) {
-
-        alert(
-            'AI DJ hiện không điều khiển nhạc trong Listening Room.'
-        );
-
+        alert('AI DJ hiện không điều khiển nhạc trong Listening Room.');
         return false;
     }
 
-
-    // --------------------------------------------------------
-    // LOẠI BÀI TRÙNG
-    // --------------------------------------------------------
-
+    // Lọc ID không hợp lệ và bài trùng trong kết quả AI.
     const seen = new Set();
-
-    const uniqueSongs =
-        songs.filter(song => {
-
-            const id =
-                Number(song?.id);
-
-            if (
-                !Number.isFinite(id) ||
-                seen.has(id)
-            ) {
-                return false;
-            }
-
-            seen.add(id);
-
-            return true;
-        });
-
-
-    if (
-        uniqueSongs.length === 0
-    ) {
-        return false;
-    }
-
-
-    // --------------------------------------------------------
-    // ĐẢM BẢO SONG TỒN TẠI TRONG window.songs
-    // --------------------------------------------------------
-
-    uniqueSongs.forEach(song => {
-
-        const exists =
-            window.songs.some(
-                s =>
-                    Number(s.id) ===
-                    Number(song.id)
-            );
-
-        if (!exists) {
-
-            window.songs.push(song);
-
-        }
-
+    const uniqueSongs = songs.filter(song => {
+        const id = Number(song?.id);
+        if (!Number.isFinite(id) || id <= 0 || seen.has(id)) return false;
+        seen.add(id);
+        return true;
     });
 
+    if (uniqueSongs.length === 0) return false;
 
-    // --------------------------------------------------------
-    // REPLACE QUEUE
-    // --------------------------------------------------------
+    if (!Array.isArray(window.songs)) window.songs = [];
 
-    playQueue =
-        [...uniqueSongs];
+    // Đảm bảo các bài AI có trong thư viện bài hát.
+    uniqueSongs.forEach(song => {
+        const exists = window.songs.some(
+            s => Number(s.id) === Number(song.id)
+        );
+        if (!exists) window.songs.push(song);
+    });
 
+    // Ghi nhận bài hiện tại TRƯỚC KHI thay queue.
+    // Khi đang phát, không gọi playSong() và không nạp lại audio/YouTube.
+    const currentSong = window.songs[currentSongIndex] || null;
+    const preserveCurrentPlayback = Boolean(
+        isPlaying && currentSong && currentSong.id != null
+    );
+    const currentSongId = preserveCurrentPlayback
+        ? Number(currentSong.id)
+        : null;
 
-    currentQueueIndex = 0;
-
+    // Thay danh sách AI nhưng không đưa bài đang phát vào queue lần nữa.
+    playQueue = uniqueSongs.filter(song =>
+        currentSongId == null || Number(song.id) !== currentSongId
+    );
+    currentQueueIndex = playQueue.length > 0 ? 0 : -1;
 
     nextPopupShown = false;
     nextPopupLocked = false;
-
-
-    document
-        .getElementById('next-popup')
-        ?.classList.add('hidden');
-
+    document.getElementById('next-popup')?.classList.add('hidden');
 
     renderQueue();
 
-
-    if (
-        typeof window.renderMelodyAIQueue ===
-        'function'
-    ) {
-
+    if (typeof window.renderMelodyAIQueue === 'function') {
         window.renderMelodyAIQueue();
-
     }
 
-
-    // --------------------------------------------------------
-    // KHÔNG AUTO PLAY
-    // --------------------------------------------------------
-
-    if (!autoPlay) {
-
+    // Đang phát nhạc: giữ nguyên nguồn phát, vị trí, thời gian và trạng thái.
+    // Playlist AI chỉ chờ; bài kế tiếp sẽ được phát khi bài hiện tại kết thúc.
+    if (preserveCurrentPlayback) {
+        console.log('🎵 AI playlist updated; preserving current playback:', {
+            currentSongId,
+            queuedSongs: playQueue.length
+        });
         return true;
-
     }
 
+    // Nếu không có bài đang phát, tuân theo lựa chọn autoPlay của caller.
+    if (!autoPlay || playQueue.length === 0) return true;
 
-    // --------------------------------------------------------
-    // PHÁT BÀI ĐẦU
-    // --------------------------------------------------------
-
-    const firstIndex =
-        window.songs.findIndex(
-            song =>
-                Number(song.id) ===
-                Number(uniqueSongs[0].id)
-        );
-
-
-    if (
-        firstIndex === -1
-    ) {
-
-        return false;
-
-    }
-
-
-    playSong(
-        firstIndex,
-        0,
-        false
+    const firstIndex = window.songs.findIndex(
+        song => Number(song.id) === Number(playQueue[0].id)
     );
 
+    if (firstIndex === -1) return false;
 
+    playSong(firstIndex, 0, false);
     return true;
-
 }
-
 
 // ============================================================
 // AI APPEND
