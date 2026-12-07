@@ -613,11 +613,11 @@ function loadHome() {
         type="button"
         class="melody-ai-avatar-button select-none"
         style="touch-action:none !important; -webkit-user-select:none; user-select:none; cursor:grab; pointer-events:auto;"
-        title="Melody AI — bấm để mở, kéo để di chuyển"
+        title="Bấm để trò chuyện với Melody AI · kéo để di chuyển"
         aria-label="Mở Melody AI"
     >
         <span class="melody-ai-avatar-label" aria-hidden="true">
-            <span>AI hỗ trợ Âm nhạc</span>
+            <span>Hỏi Melody</span>
         </span>
         <span class="melody-ai-avatar-glow" aria-hidden="true"></span>
         <span id="melody-ai-avatar" class="melody-ai-avatar" aria-hidden="true"></span>
