@@ -472,3 +472,25 @@
     transform-origin: center;
   }
 }
+
+
+/* Desktop: place Melody AI immediately to the left of the Speed control. */
+@media (min-width: 769px) {
+  #melody-ai-widget {
+    top: 34px !important;
+    right: calc(30vw + 35px) !important;
+    bottom: auto !important;
+    width: 66px !important;
+    height: 82px !important;
+    z-index: 100000 !important;
+  }
+
+  #melody-ai-widget #melody-ai-drag-btn,
+  #melody-ai-widget .melody-ai-avatar-button {
+    top: auto !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    width: 66px !important;
+    height: 82px !important;
+  }
+}
