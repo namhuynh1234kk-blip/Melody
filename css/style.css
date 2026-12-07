@@ -32,12 +32,12 @@ body {
   background: transparent;
 }
 
-#main-content::-webkit-scrollbar-thumb {
+#mn-content::-webkit-scrollbar-thumb {
   background: #3f3f46;
   border-radius: 999px;
 }
 
-#main-content::-webkit-scrollbar-thumb:hover {
+#mn-content::-webkit-scrollbar-thumb:hover {
   background: #52525b;
 }
 
@@ -92,7 +92,7 @@ body {
 
 /* ================= MOBILE ================= */
 @media (max-width: 768px) {
-  #main-content {
+  #mn-content {
     padding-bottom: 230px;
   }
 
@@ -109,13 +109,13 @@ body {
   touch-action: manipulation;
 }
 
-#main-content {
+#mn-content {
   height: calc(100vh - 160px);
   overflow-y: auto;
 }
 
 @media (min-width: 768px) {
-  #main-content {
+  #mn-content {
     height: 100vh;
   }
 }
@@ -321,19 +321,19 @@ body {
   background: rgba(239,68,68,.14) !important;
 }
 
-/* Main canvas: consistent spacing without changing the page structure */
-#main-content {
+/* Mn canvas: consistent spacing without changing the page structure */
+#mn-content {
   background: transparent;
 }
 
-#main-content > div {
+#mn-content > div {
   width: 100%;
   max-width: 1720px;
   margin: 0 auto;
   padding: 34px 38px 150px !important;
 }
 
-#main-content h1,
+#mn-content h1,
 #main-content h2,
 #main-content #greeting-text {
   color: #f5f8f7;
@@ -1043,18 +1043,18 @@ body:has(#music-room:not(.hidden)) #chat-widget.room-chat-position #chat-launche
    Mobile home: keep Melody visible beside the greeting/search area.
    Mobile player: restore the song timeline instead of hiding it. */
 @media (max-width: 768px) {
-  /* Put the AI mascot in the top-right of the mobile content. */
   #melody-ai-widget {
     position: fixed !important;
-    top: 4px !important;
-    right: 10px !important;
+    top: 72px !important;
+    right: 90px !important;
     bottom: auto !important;
     left: auto !important;
-    width: 112px !important;
-    height: 142px !important;
-    z-index: 9999 !important;
-    pointer-events: none;
+    width: 46px !important;
+    height: 58px !important;
+    z-index: 35 !important;
+    pointer-events: none !important;
   }
+}
 
   #melody-ai-widget .melody-ai-avatar-button {
     width: 96px !important;
