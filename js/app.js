@@ -2110,10 +2110,10 @@ async function createAIPlaylist() {
     const button =
         document.getElementById('ai-mood-btn');
 
-    const result =
+    const chatArea =
         document.getElementById('ai-result');
 
-    if (!input || !button || !result) return;
+    if (!input || !button || !chatArea) return;
 
     const message =
         input.value.trim();
@@ -2124,6 +2124,22 @@ async function createAIPlaylist() {
 
         return;
     }
+
+    // Mỗi lượt chat có bong bóng người dùng và một vùng phản hồi AI riêng.
+    // Không ghi đè toàn bộ #ai-result, nếu không lịch sử hội thoại sẽ biến mất.
+    const userBubble = document.createElement('div');
+    userBubble.className = 'flex justify-end w-full';
+    userBubble.innerHTML = `
+        <div class="max-w-[86%] rounded-2xl rounded-br-[5px] bg-emerald-500 text-[#06150b] px-4 py-2.5 text-[13px] leading-relaxed shadow-sm whitespace-pre-wrap break-words">
+            ${escapeHtml(message)}
+        </div>
+    `;
+
+    const result = document.createElement('div');
+    result.className = 'w-full min-w-0 space-y-2';
+    chatArea.appendChild(userBubble);
+    chatArea.appendChild(result);
+    chatArea.scrollTop = chatArea.scrollHeight;
 
     // Ưu tiên lệnh điều khiển player trước AI Playlist.
     // "tạm dừng bài đang phát" tuyệt đối không được tạo playlist mới.
