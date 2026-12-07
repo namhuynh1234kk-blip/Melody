@@ -381,3 +381,94 @@
   #player #volume-control { width: 38px !important; }
   .mobile-nav-btn { font-size: 8px !important; }
 }
+
+
+/* =========================================================
+   GLOBAL MELODY MASCOT POSITION
+   Desktop: compact mascot docked at the far-right of player.
+   Mobile: compact top-right position, below the page header.
+   ========================================================= */
+
+#melody-ai-widget {
+  position: fixed !important;
+  top: auto !important;
+  right: 10px !important;
+  bottom: 4px !important;
+  left: auto !important;
+  width: 66px !important;
+  height: 82px !important;
+  z-index: 100000 !important;
+  pointer-events: none !important;
+  overflow: visible !important;
+}
+
+#melody-ai-widget #melody-ai-drag-btn,
+#melody-ai-widget .melody-ai-avatar-button {
+  position: absolute !important;
+  top: auto !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  left: auto !important;
+  width: 66px !important;
+  height: 82px !important;
+  padding: 0 !important;
+  pointer-events: auto !important;
+  touch-action: none !important;
+}
+
+#melody-ai-widget #melody-ai-avatar,
+#melody-ai-widget .melody-ai-avatar,
+#melody-ai-widget .melody-avatar-svg,
+#melody-ai-widget .melody-ai-avatar canvas {
+  width: 66px !important;
+  height: 82px !important;
+}
+
+#melody-ai-widget .melody-ai-avatar-label {
+  font-size: 8px !important;
+  transform: scale(.9);
+  transform-origin: center bottom;
+}
+
+/* Reserve a dedicated slot so the mascot never covers player controls. */
+@media (min-width: 769px) {
+  #player {
+    padding-right: 88px !important;
+  }
+}
+
+/* Mobile: keep the mascot at the top-right, below the header controls.
+   The small hit area and lower stacking order avoid blocking page buttons. */
+@media (max-width: 768px) {
+  #melody-ai-widget {
+    top: max(72px, calc(env(safe-area-inset-top, 0px) + 64px)) !important;
+    right: 7px !important;
+    bottom: auto !important;
+    width: 46px !important;
+    height: 58px !important;
+    z-index: 35 !important;
+  }
+
+  #melody-ai-widget #melody-ai-drag-btn,
+  #melody-ai-widget .melody-ai-avatar-button {
+    width: 46px !important;
+    height: 58px !important;
+  }
+
+  #melody-ai-widget #melody-ai-avatar,
+  #melody-ai-widget .melody-ai-avatar,
+  #melody-ai-widget .melody-avatar-svg,
+  #melody-ai-widget .melody-ai-avatar canvas {
+    width: 46px !important;
+    height: 58px !important;
+  }
+
+  #melody-ai-widget .melody-ai-avatar-label {
+    display: none !important;
+  }
+
+  #melody-ai-widget #melody-ai-status-dot {
+    transform: scale(.75);
+    transform-origin: center;
+  }
+}
