@@ -1895,46 +1895,62 @@ function positionMelodyAIPanel() {
 
     if (!widget || !button || !panel) return;
 
-    const botRect = button.getBoundingClientRect();
-    const panelWidth = Math.min(410, Math.max(280, window.innerWidth - 20));
-    const panelHeight = Math.min(500, Math.max(320, window.innerHeight - 40));
+    const viewportW = window.innerWidth;
+    const viewportH = window.innerHeight;
+    const isMobile = viewportW <= 768;
+    const edge = isMobile ? 10 : 16;
     const gap = 12;
-    const edge = 10;
+    const botRect = button.getBoundingClientRect();
 
+    // Trên mobile, mở panel thành cửa sổ chat gần toàn màn hình,
+    // chừa chỗ cho player và thanh điều hướng phía dưới.
+    if (isMobile) {
+        const panelWidth = Math.max(260, viewportW - edge * 2);
+        const bottomReserved = viewportH <= 620 ? 132 : 158;
+        const panelHeight = Math.max(300, Math.min(500, viewportH - bottomReserved - 24));
+        const left = Math.max(edge, (viewportW - panelWidth) / 2);
+        const top = Math.max(12, viewportH - bottomReserved - panelHeight);
+
+        panel.style.position = 'fixed';
+        panel.style.width = panelWidth + 'px';
+        panel.style.maxWidth = 'calc(100vw - 20px)';
+        panel.style.height = panelHeight + 'px';
+        panel.style.maxHeight = 'calc(100dvh - 150px)';
+        panel.style.left = left + 'px';
+        panel.style.top = top + 'px';
+        panel.style.right = 'auto';
+        panel.style.bottom = 'auto';
+        panel.style.zIndex = '100001';
+        return;
+    }
+
+    const panelWidth = Math.min(410, viewportW - edge * 2);
+    const panelHeight = Math.min(500, viewportH - edge * 2);
     const spaceLeft = botRect.left - edge;
-    const spaceRight = window.innerWidth - botRect.right - edge;
-    const spaceAbove = botRect.top - edge;
-    const spaceBelow = window.innerHeight - botRect.bottom - edge;
+    const spaceRight = viewportW - botRect.right - edge;
 
-    // Ưu tiên đặt panel cạnh đúng mascot, không căn theo widget 410x620.
-    let left;
-    if (spaceLeft >= panelWidth + gap) {
-        left = botRect.left - panelWidth - gap;
-    } else if (spaceRight >= panelWidth + gap) {
-        left = botRect.right + gap;
-    } else {
-        left = botRect.right - panelWidth;
-    }
+    let left = spaceLeft >= panelWidth + gap
+        ? botRect.left - panelWidth - gap
+        : (spaceRight >= panelWidth + gap
+            ? botRect.right + gap
+            : botRect.left - panelWidth - gap);
 
-    left = Math.max(edge, Math.min(left, window.innerWidth - panelWidth - edge));
+    left = Math.max(edge, Math.min(left, viewportW - panelWidth - edge));
 
-    let top;
-    if (spaceAbove >= panelHeight + gap) {
-        top = botRect.top - panelHeight - gap;
-    } else if (spaceBelow >= panelHeight + gap) {
-        top = botRect.bottom + gap;
-    } else {
-        top = botRect.top + (botRect.height - panelHeight) / 2;
-    }
+    let top = botRect.top - panelHeight - gap;
+    if (top < edge) top = botRect.bottom + gap;
+    top = Math.max(edge, Math.min(top, viewportH - panelHeight - edge));
 
-    top = Math.max(edge, Math.min(top, window.innerHeight - panelHeight - edge));
-
+    panel.style.position = 'fixed';
     panel.style.width = panelWidth + 'px';
+    panel.style.maxWidth = 'calc(100vw - 32px)';
     panel.style.height = panelHeight + 'px';
+    panel.style.maxHeight = 'calc(100dvh - 32px)';
     panel.style.left = left + 'px';
     panel.style.top = top + 'px';
     panel.style.right = 'auto';
     panel.style.bottom = 'auto';
+    panel.style.zIndex = '100001';
 }
 
 function openMelodyAI() {

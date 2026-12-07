@@ -422,3 +422,79 @@ body > .fixed.inset-0.flex.overflow-hidden {
   #next-popup > div:last-child { margin-top: 11px !important; }
   #next-popup > div:last-child button { min-height: 38px; }
 }
+
+
+/* Melody AI floating chat: keep it above the app and responsive on every viewport */
+#melody-ai-widget {
+  position: fixed !important;
+  right: 70px !important;
+  bottom: 24px !important;
+  z-index: 100000 !important;
+  pointer-events: none !important;
+  overflow: visible !important;
+}
+#melody-ai-widget #melody-ai-drag-btn {
+  pointer-events: auto !important;
+  z-index: 100002 !important;
+}
+#melody-ai-widget #melody-ai-panel {
+  position: fixed !important;
+  z-index: 100001 !important;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  max-width: calc(100vw - 20px) !important;
+  max-height: calc(100dvh - 32px) !important;
+  background: #101012 !important;
+  border: 1px solid rgba(255,255,255,.12) !important;
+  box-shadow: 0 24px 80px rgba(0,0,0,.72) !important;
+  pointer-events: auto !important;
+}
+#melody-ai-widget #melody-ai-panel.hidden {
+  display: none !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+#melody-ai-widget #melody-ai-panel:not(.hidden) {
+  display: flex !important;
+  visibility: visible !important;
+  pointer-events: auto !important;
+}
+#melody-ai-widget #ai-result {
+  min-height: 0;
+  flex: 1 1 auto;
+  overflow-y: auto !important;
+}
+#melody-ai-widget #ai-mood-input {
+  min-width: 0;
+  max-width: 100%;
+  overflow-y: auto;
+}
+#desktop-sidebar button[onclick="logout()"] {
+  background: var(--sp-green) !important;
+  color: #07170d !important;
+  border: 0 !important;
+  transition: background .18s ease, transform .18s ease !important;
+}
+#desktop-sidebar button[onclick="logout()"]:hover {
+  background: var(--sp-green-hover) !important;
+  color: #06150b !important;
+  transform: translateY(-1px) !important;
+}
+@media (max-width: 768px) {
+  #melody-ai-widget {
+    right: 14px !important;
+    bottom: 20px !important;
+    width: 104px !important;
+    height: 132px !important;
+  }
+  #melody-ai-widget #melody-ai-panel {
+    border-radius: 20px !important;
+  }
+  #melody-ai-widget #melody-ai-panel > div:first-child {
+    padding: 12px 14px !important;
+  }
+  #melody-ai-widget #melody-ai-panel > div:last-child {
+    padding: 10px 12px !important;
+  }
+}
