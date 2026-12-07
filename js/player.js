@@ -234,6 +234,11 @@ function initPlayerUI() {
 
     document.getElementById('player').innerHTML = playerHTML;
 
+    // Popup 'Tiếp theo' phải nằm ngoài #player vì backdrop-filter của player
+    // tạo containing block và làm sai vị trí fixed trên desktop/mobile.
+    const nextPopup = document.getElementById('next-popup');
+    if (nextPopup) document.body.appendChild(nextPopup);
+
     // Lyrics nằm trực tiếp trong player-shell để luôn nằm trên đúng vùng trống
     // bên trái cụm điều khiển. Không dùng panel fixed bên ngoài player nữa.
     const playerShell = document.querySelector('#player .player-shell');
