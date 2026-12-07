@@ -2110,10 +2110,10 @@ async function createAIPlaylist() {
     const button =
         document.getElementById('ai-mood-btn');
 
-    const result =
+    const chatArea =
         document.getElementById('ai-result');
 
-    if (!input || !button || !result) return;
+    if (!input || !button || !chatArea) return;
 
     const message =
         input.value.trim();
@@ -2124,6 +2124,22 @@ async function createAIPlaylist() {
 
         return;
     }
+
+    // Mỗi lượt chat có bong bóng người dùng và một vùng phản hồi AI riêng.
+    // Không ghi đè toàn bộ #ai-result, nếu không lịch sử hội thoại sẽ biến mất.
+    const userBubble = document.createElement('div');
+    userBubble.className = 'flex justify-end w-full';
+    userBubble.innerHTML = `
+        <div class="max-w-[86%] rounded-2xl rounded-br-[5px] bg-emerald-500 text-[#06150b] px-4 py-2.5 text-[13px] leading-relaxed shadow-sm whitespace-pre-wrap break-words">
+            ${escapeHtml(message)}
+        </div>
+    `;
+
+    const result = document.createElement('div');
+    result.className = 'w-full min-w-0 space-y-2';
+    chatArea.appendChild(userBubble);
+    chatArea.appendChild(result);
+    chatArea.scrollTop = chatArea.scrollHeight;
 
     // Ưu tiên lệnh điều khiển player trước AI Playlist.
     // "tạm dừng bài đang phát" tuyệt đối không được tạo playlist mới.
@@ -2661,6 +2677,16 @@ if (data.action === 'append') {
          */
 
         result.innerHTML = `
+
+            <!-- Phản hồi hội thoại của Melody AI -->
+            <div class="flex items-start gap-2.5 mb-4">
+                <div class="w-8 h-8 shrink-0 rounded-xl bg-emerald-500/15 text-emerald-400 flex items-center justify-center">
+                    <i class="fas fa-wand-magic-sparkles text-xs"></i>
+                </div>
+                <div class="max-w-[88%] rounded-2xl rounded-tl-[5px] bg-[#202024] border border-white/[.06] px-3.5 py-3 text-[13px] leading-relaxed text-zinc-200">
+                    Mình đã hiểu yêu cầu của bạn và tạo một playlist gồm <strong class="text-white">${filteredSongs.length} bài</strong>. Bạn có thể nghe ngay bên dưới hoặc nhắn tiếp để điều chỉnh gu nhạc nhé.
+                </div>
+            </div>
 
             <div class="mb-4">
 
