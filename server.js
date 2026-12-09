@@ -700,7 +700,7 @@ db.query(`
     return;
   }
   db.query(
-    "INSERT IGNORE INTO app_settings (setting_key, setting_value) VALUES ('season_theme', 'spring')",
+    "INSERT IGNORE INTO app_settings (setting_key, setting_value) VALUES ('season_theme', 'basic')",
     insertErr => {
       if (insertErr) console.error('❌ Không thể khởi tạo season_theme:', insertErr.message);
       else console.log('✅ Seasonal theme settings ready');
@@ -708,14 +708,14 @@ db.query(`
   );
 });
 
-const allowedSeasonThemes = ['spring', 'summer', 'autumn', 'winter'];
+const allowedSeasonThemes = ['basic', 'spring', 'summer', 'autumn', 'winter'];
 
 app.get('/api/settings/season', (req, res) => {
   db.query(
     "SELECT setting_value FROM app_settings WHERE setting_key = 'season_theme' LIMIT 1",
     (err, rows) => {
       if (err) return res.status(500).json({ error: 'Không thể tải giao diện theo mùa' });
-      res.json({ success: true, season: rows?.[0]?.setting_value || 'spring' });
+      res.json({ success: true, season: rows?.[0]?.setting_value || 'basic' });
     }
   );
 });
