@@ -1,113 +1,41 @@
-/* MelodyVN seasonal skins — preserves the existing layout and components */
-:root {
-  --season-accent: #d97706;
-  --season-accent-strong: #b45309;
-  --season-glow: rgba(251, 191, 36, .18);
-  --season-line: rgba(251, 191, 36, .30);
-  --season-panel: rgba(58, 29, 12, .78);
-  --season-sidebar: linear-gradient(180deg, #451a03 0%, #2b1209 100%);
-  --season-player: linear-gradient(90deg, #451a03, #7c2d12 55%, #451a03);
-  --season-background:
-    radial-gradient(ellipse at 75% 8%, rgba(180, 83, 9, .28), transparent 42%),
-    linear-gradient(135deg, #1c0b08, #431407 55%, #1c0b08);
+/* MelodyVN Seasonal Themes — reference-inspired full skins, original layout preserved */
+:root { --season-accent:#10b981; --season-line:rgba(255,255,255,.12); --season-panel:rgba(10,10,10,.82); --season-sidebar:rgba(9,9,11,.96); --season-player:rgba(9,9,11,.92); }
+html[data-season] body { background:transparent !important; transition:background .4s ease,color .3s ease; }
+html[data-season] body::before {
+  content:""; position:fixed; inset:0; z-index:-1; pointer-events:none;
+  background-image:linear-gradient(90deg,rgba(0,0,0,.10),rgba(0,0,0,.18)),url("../assets/themes/winter.svg");
+  background-position:center; background-size:cover; background-repeat:no-repeat;
 }
-html[data-season] body {
-  background: var(--season-background) !important;
-  transition: background .45s ease, color .35s ease;
-}
-html[data-season] #desktop-sidebar {
-  background: var(--season-sidebar) !important;
-  border-color: var(--season-line) !important;
-}
-html[data-season] #player {
-  background: var(--season-player) !important;
-  border-top: 1px solid var(--season-line) !important;
-}
-html[data-season] .song-card,
+html[data-season] body > .fixed.inset-0.flex.overflow-hidden { background:transparent !important; }
+html[data-season] #main-content { background:rgba(0,0,0,.10) !important; }
+html[data-season] #desktop-sidebar { background:var(--season-sidebar) !important; border-color:var(--season-line) !important; backdrop-filter:blur(18px); }
+html[data-season] #player { background:var(--season-player) !important; border-color:var(--season-line) !important; backdrop-filter:blur(22px); }
+html[data-season] #main-content .song-card,
 html[data-season] #main-content .bg-zinc-900,
 html[data-season] #main-content .bg-zinc-900\/50,
 html[data-season] #main-content .bg-zinc-800\/50 {
-  border-color: var(--season-line) !important;
+  background-color:var(--season-panel) !important; border-color:var(--season-line) !important;
+  backdrop-filter:blur(14px);
 }
-html[data-season] .song-card {
-  box-shadow: 0 8px 24px var(--season-glow);
-}
-html[data-season] .active-mobile-nav,
-html[data-season] #desktop-sidebar .desktop-nav-active {
-  color: var(--season-accent) !important;
-}
-html[data-season] #player input[type="range"] {
-  accent-color: var(--season-accent) !important;
-}
-html[data-season] #main-content {
-  background-image:
-    radial-gradient(circle at 8% 12%, var(--season-glow), transparent 24%),
-    radial-gradient(circle at 92% 78%, var(--season-glow), transparent 22%);
-}
-html[data-season] #desktop-sidebar button,
-html[data-season] #desktop-sidebar a {
-  transition: background-color .25s ease, border-color .25s ease;
-}
-html[data-season] #season-admin-panel {
-  border: 1px solid var(--season-line);
-  background: var(--season-panel);
-}
-html[data-season] #season-admin-panel button {
-  background: var(--season-accent);
-  color: #fff;
-}
-html[data-season="spring"] {
-  --season-accent:#e85d75; --season-accent-strong:#be123c;
-  --season-glow:rgba(251,113,133,.22); --season-line:rgba(253,164,175,.34);
-  --season-panel:rgba(69,10,10,.82);
-  --season-sidebar:linear-gradient(180deg,#681515 0%,#3b0d12 100%);
-  --season-player:linear-gradient(90deg,#641313,#8f1d1d 55%,#641313);
-  --season-background:radial-gradient(ellipse at 70% 5%,rgba(244,114,182,.25),transparent 40%),linear-gradient(135deg,#260909,#4c1111 55%,#210808);
-}
-html[data-season="summer"] {
-  --season-accent:#06c783; --season-accent-strong:#08966b;
-  --season-glow:rgba(34,211,238,.20); --season-line:rgba(103,232,249,.30);
-  --season-panel:rgba(5,54,76,.80);
-  --season-sidebar:linear-gradient(180deg,#07516a 0%,#082f49 100%);
-  --season-player:linear-gradient(90deg,#073b56,#07536b 55%,#073b56);
-  --season-background:radial-gradient(ellipse at 75% 4%,rgba(34,211,238,.28),transparent 42%),linear-gradient(135deg,#062b43,#07516a 55%,#062b43);
-}
-html[data-season="autumn"] {
-  --season-accent:#d99a35; --season-accent-strong:#a96517;
-  --season-glow:rgba(217,154,53,.22); --season-line:rgba(245,190,95,.30);
-  --season-panel:rgba(62,37,15,.82);
-  --season-sidebar:linear-gradient(180deg,#4b2b12 0%,#24150d 100%);
-  --season-player:linear-gradient(90deg,#3a2110,#654018 55%,#3a2110);
-  --season-background:radial-gradient(ellipse at 78% 8%,rgba(217,119,6,.25),transparent 40%),linear-gradient(135deg,#1e130c,#3e2815 55%,#1d120b);
-}
-html[data-season="winter"] {
-  --season-accent:#34b8a2; --season-accent-strong:#168b91;
-  --season-glow:rgba(147,197,253,.20); --season-line:rgba(191,219,254,.30);
-  --season-panel:rgba(20,43,68,.82);
-  --season-sidebar:linear-gradient(180deg,#17243e 0%,#0d1b30 100%);
-  --season-player:linear-gradient(90deg,#12243d,#1e3a5b 55%,#12243d);
-  --season-background:radial-gradient(ellipse at 75% 5%,rgba(147,197,253,.24),transparent 42%),linear-gradient(135deg,#101b30,#203a59 55%,#101b30);
-}
-#season-admin-panel {
-  display:none;
-  margin-top:12px;
-  padding:12px;
-  border-radius:14px;
-}
-#season-admin-panel label { display:block; font-size:12px; margin-bottom:7px; color:#e5e7eb; }
-#season-admin-panel select {
-  width:100%; padding:9px 10px; border-radius:9px;
-  color:#fff; background:rgba(0,0,0,.35); border:1px solid var(--season-line);
-  outline:none; font-size:13px;
-}
-#season-admin-panel button {
-  width:100%; margin-top:8px; padding:9px; border-radius:9px;
-  font-size:13px; font-weight:700;
-}
-#season-admin-status { display:block; min-height:16px; margin-top:7px; font-size:11px; color:#e5e7eb; }
-@media (max-width:768px) {
-  #season-admin-panel { margin:10px 8px; }
-}
-@media (prefers-reduced-motion: reduce) {
-  html[data-season] body, html[data-season] * { transition-duration:.01ms !important; }
-}
+html[data-season] #main-content .song-card { box-shadow:0 8px 24px rgba(0,0,0,.18); }
+html[data-season] #desktop-sidebar a:hover,
+html[data-season] #desktop-sidebar button:hover { background-color:rgba(255,255,255,.09); }
+html[data-season] #player input[type="range"] { accent-color:var(--season-accent) !important; }
+html[data-season] #season-admin-panel { border:1px solid var(--season-line); background:var(--season-panel); backdrop-filter:blur(14px); }
+html[data-season] #season-admin-panel button { background:var(--season-accent); color:#101010; }
+html[data-season] #season-admin-panel select { border-color:var(--season-line); }
+html[data-season="spring"] { --season-accent:#d6a64a; --season-line:rgba(246,190,110,.35); --season-panel:rgba(47,12,8,.78); --season-sidebar:linear-gradient(180deg,rgba(92,15,15,.97),rgba(50,8,9,.97)); --season-player:linear-gradient(90deg,rgba(77,9,9,.96),rgba(115,22,15,.94),rgba(77,9,9,.96)); }
+html[data-season="spring"] body::before { background-image:linear-gradient(rgba(31,4,4,.10),rgba(31,4,4,.22)),url("../assets/themes/spring.svg"); }
+html[data-season="summer"] { --season-accent:#10d18b; --season-line:rgba(108,225,225,.32); --season-panel:rgba(5,54,76,.76); --season-sidebar:linear-gradient(180deg,rgba(7,67,87,.97),rgba(4,39,61,.97)); --season-player:linear-gradient(90deg,rgba(4,47,70,.97),rgba(6,78,99,.95),rgba(4,47,70,.97)); }
+html[data-season="summer"] body::before { background-image:linear-gradient(rgba(0,47,65,.08),rgba(0,35,58,.20)),url("../assets/themes/summer.svg"); }
+html[data-season="autumn"] { --season-accent:#e2a13d; --season-line:rgba(226,164,83,.34); --season-panel:rgba(47,28,13,.80); --season-sidebar:linear-gradient(180deg,rgba(65,39,17,.98),rgba(33,19,10,.98)); --season-player:linear-gradient(90deg,rgba(43,25,12,.97),rgba(85,51,20,.95),rgba(43,25,12,.97)); }
+html[data-season="autumn"] body::before { background-image:linear-gradient(rgba(32,17,6,.12),rgba(32,17,6,.24)),url("../assets/themes/autumn.svg"); }
+html[data-season="winter"] { --season-accent:#83d8ee; --season-line:rgba(177,222,255,.32); --season-panel:rgba(21,47,72,.80); --season-sidebar:linear-gradient(180deg,rgba(17,31,56,.98),rgba(7,22,39,.98)); --season-player:linear-gradient(90deg,rgba(9,28,48,.97),rgba(26,55,81,.95),rgba(9,28,48,.97)); }
+html[data-season="winter"] body::before { background-image:linear-gradient(rgba(4,16,32,.10),rgba(4,16,32,.20)),url("../assets/themes/winter.svg"); }
+#season-admin-panel { display:none; margin-top:12px; padding:12px; border-radius:14px; }
+#season-admin-panel label { display:block; font-size:12px; margin-bottom:7px; color:#f3f4f6; }
+#season-admin-panel select { width:100%; padding:9px 10px; border-radius:9px; color:#fff; background:rgba(0,0,0,.4); border:1px solid var(--season-line); outline:none; font-size:13px; }
+#season-admin-panel button { width:100%; margin-top:8px; padding:9px; border-radius:9px; font-size:13px; font-weight:700; }
+#season-admin-status { display:block; min-height:16px; margin-top:7px; font-size:11px; color:#f3f4f6; }
+@media(max-width:768px) { #season-admin-panel { margin:10px 8px; } html[data-season] body::before { background-position:center; } }
+@media(prefers-reduced-motion:reduce) { html[data-season] *,html[data-season] body { transition-duration:.01ms !important; } }
