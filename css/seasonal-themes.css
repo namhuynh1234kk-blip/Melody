@@ -22,15 +22,15 @@ html[data-season] body::before {
   z-index:80;
   pointer-events:none;
   opacity:.96;
-  background-image:url("../assets/themes/winter.svg");
+  background-image:url("https://www.citypng.com/public/uploads/preview/hd-christmas-snowy-pine-branch-transparent-png-11638400515mj2nflabkb.png");
   background-position:center;
   background-size:100% 100%;
   background-repeat:no-repeat;
 }
-html[data-season="spring"] body::before { background-image:url("../assets/themes/spring.svg"); }
-html[data-season="summer"] body::before { background-image:url("../assets/themes/summer.svg"); }
-html[data-season="autumn"] body::before { background-image:url("../assets/themes/autumn.svg"); }
-html[data-season="winter"] body::before { background-image:url("../assets/themes/winter.svg"); }
+html[data-season="spring"] body::before { background-image:url("https://images.rawpixel.com/image_png_800/cHJpdmF0ZS9sci9pbWFnZXMvd2Vic2l0ZS8yMDI0LTAxL3Jhd3BpeGVsb2ZmaWNlNV9yZWFsaXN0aWNfdmludGFnZV9kcmF3aW5nX29mX2NoZXJyeV9ibG9zc29tX2Jvcl8yYjdjZWYxNi0zNjliLTQxODMtOTgxOS1iMzg5NTgyMDg2YmNfMS5wbmc.png"); }
+html[data-season="summer"] body::before { background-image:url("https://images.rawpixel.com/image_png_social_landscape/cHJpdmF0ZS9sci9pbWFnZXMvd2Vic2l0ZS8yMDIzLTEyL21vdGFybzdfcGhvdG9fb2ZfYV9wYWxtX3RyZWVfZnJhbWVfc2lkZV92aWV3X2lzb2xhdGVkX29uX2Ffd2hpdF8wY2YxMjY3ZS01ZDBjLTQ1Y2YtODQ4OS0zN2E0YmI0ZmI0NTEucG5n.png"); }
+html[data-season="autumn"] body::before { background-image:url("https://images.rawpixel.com/image_png_social_square/cHJpdmF0ZS9sci9pbWFnZXMvd2Vic2l0ZS8yMDI0LTA3L3Jhd3BpeGVsb2ZmaWNlOF9waG90b19vZl9hdXR1bW5fbWFwbGVfbGVhdmVzX2JvcmRlcl93aXRoX3NvZnRfbF8wNzk4OGIwNS02N2M0LTRlMjMtOWI4Ni05OTFkMmYzNGJkYTYucG5n.png"); }
+html[data-season="winter"] body::before { background-image:url("https://www.citypng.com/public/uploads/preview/hd-christmas-snowy-pine-branch-transparent-png-11638400515mj2nflabkb.png"); }
 
 html[data-season] #main-content {
   background:transparent !important;
@@ -225,4 +225,30 @@ html[data-season="winter"] #main-content .song-card { background:rgba(33,59,81,.
 }
 @media (prefers-reduced-motion:reduce) {
   html[data-season] *,html[data-season] body { transition-duration:.01ms !important; }
+}
+
+/* Real transparent seasonal image assets (not CSS/SVG drawings).
+   Images are used as corner/edge overlays; the original app layout remains intact. */
+html[data-season] body::before {
+  opacity:.72;
+  background-position:center;
+  background-size:100% 100%;
+  background-repeat:no-repeat;
+  mix-blend-mode:normal;
+}
+html[data-season="spring"] body::before {
+  background-position:center top;
+  background-size:100% 100%;
+}
+html[data-season="summer"] body::before {
+  background-position:center top;
+  background-size:100% 100%;
+}
+html[data-season="autumn"] body::before {
+  background-position:center top;
+  background-size:100% 100%;
+}
+html[data-season="winter"] body::before {
+  background-position:center top;
+  background-size:100% 100%;
 }
