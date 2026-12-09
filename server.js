@@ -741,44 +741,6 @@ app.put('/api/settings/season', auth, (req, res) => {
 });
 
 // ============================================================
-// GLOBAL SEASONAL FLYBY SETTING
-// ============================================================
-db.query(
-  "INSERT IGNORE INTO app_settings (setting_key, setting_value) VALUES ('seasonal_flyby_enabled', '0')",
-  err => {
-    if (err) console.error('❌ Không thể khởi tạo seasonal_flyby_enabled:', err.message);
-  }
-);
-
-app.get('/api/settings/seasonal-flyby', (req, res) => {
-  db.query(
-    "SELECT setting_value FROM app_settings WHERE setting_key = 'seasonal_flyby_enabled' LIMIT 1",
-    (err, rows) => {
-      if (err) return res.status(500).json({ success: false, error: 'Không thể tải cài đặt hiệu ứng bay' });
-      res.json({ success: true, enabled: rows?.[0]?.setting_value === '1' });
-    }
-  );
-});
-
-app.put('/api/settings/seasonal-flyby', auth, (req, res) => {
-  if (req.user?.role !== 'admin') {
-    return res.status(403).json({ success: false, error: 'Chỉ admin mới được bật/tắt hiệu ứng' });
-  }
-  if (typeof req.body?.enabled !== 'boolean') {
-    return res.status(400).json({ success: false, error: 'Giá trị enabled không hợp lệ' });
-  }
-  const enabled = req.body.enabled ? '1' : '0';
-  db.query(
-    "INSERT INTO app_settings (setting_key, setting_value) VALUES ('seasonal_flyby_enabled', ?) ON DUPLICATE KEY UPDATE setting_value = VALUES(setting_value)",
-    [enabled],
-    err => {
-      if (err) return res.status(500).json({ success: false, error: 'Không thể lưu cài đặt hiệu ứng bay' });
-      res.json({ success: true, enabled: enabled === '1' });
-    }
-  );
-});
-
-// ============================================================
 // API ME
 // ============================================================
 
