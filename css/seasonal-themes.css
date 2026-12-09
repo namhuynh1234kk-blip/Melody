@@ -217,3 +217,61 @@ html[data-season="winter"] #main-content .song-card { background:rgba(33,59,81,.
   html[data-season] *,html[data-season] body { transition-duration:.01ms !important; }
 }
 
+
+
+/* === Uploaded seasonal artwork: one full-screen image per selected season === */
+html[data-season] body::before {
+  content: "" !important;
+  display: block !important;
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 0 !important;
+  pointer-events: none !important;
+  background-image: var(--season-atlas-image) !important;
+  background-repeat: no-repeat !important;
+  background-size: 200% 200% !important;
+  background-position: var(--season-background-position, 0% 0%) !important;
+}
+html[data-season] body > .fixed.inset-0.flex.overflow-hidden {
+  z-index: 1 !important;
+  background: transparent !important;
+}
+html[data-season] #desktop-sidebar {
+  background: transparent !important;
+  border-right-color: transparent !important;
+  backdrop-filter: none !important;
+}
+html[data-season] #main-content {
+  background: transparent !important;
+  border-color: transparent !important;
+}
+html[data-season] #main-content > div:first-child {
+  background: transparent !important;
+}
+html[data-season] #player {
+  background: transparent !important;
+  border-top-color: transparent !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+}
+html[data-season] #player input[type="range"] {
+  accent-color: var(--season-accent) !important;
+}
+html[data-season] #desktop-sidebar nav a,
+html[data-season] #desktop-sidebar button {
+  text-shadow: 0 1px 3px rgba(0,0,0,.55);
+}
+@media (min-width: 769px) {
+  html[data-season] #player {
+    height: 10.9vh !important;
+    min-height: 76px !important;
+    max-height: 120px !important;
+  }
+}
+@media (max-width: 768px) {
+  html[data-season] body::before {
+    background-size: cover !important;
+    background-position: center !important;
+  }
+  html[data-season] #desktop-sidebar { display: none !important; }
+}
