@@ -13,7 +13,6 @@
   <link rel="stylesheet" href="css/spotify-premium.css?v=20261207-2">
   <link rel="stylesheet" href="css/mobile-layout.css?v=20261207-mascot-polish-1">
   <link rel="stylesheet" href="css/seasonal-themes.css?v=20261209-uploaded-pngs-1">
-  <link rel="stylesheet" href="css/seasonal-flyby.css?v=20261209-1">
 
   <style>
     * {
@@ -144,11 +143,6 @@ em-emoji-picker {
             <option value="autumn">🍂 Mùa thu</option>
             <option value="winter">❄️ Mùa đông</option>
           </select>
-          <label class="season-flyby-admin-toggle">
-            <input id="season-flyby-enabled" type="checkbox">
-            <span>✈️ Hiệu ứng vật thể bay theo mùa</span>
-          </label>
-          <small class="season-flyby-hint">Tự xuất hiện mỗi 45 giây cho tất cả người dùng.</small>
           <button id="season-theme-apply" type="button" onclick="saveMelodySeason()">✓ Áp dụng toàn hệ thống</button>
           <span id="season-admin-status" role="status"></span>
         </section>
@@ -495,7 +489,6 @@ em-emoji-picker {
   <script src="js/voice.js"></script>
   <script src="js/app.js"></script>
   <script src="js/seasonal-themes.js?v=20261209-1"></script>
-  <script src="js/seasonal-flyby.js?v=20261209-1" defer></script>
 
   <!-- INTERNAL INITS -->
   <script>
