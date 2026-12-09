@@ -15,64 +15,13 @@ html[data-season] body {
 html[data-season] body > .fixed.inset-0.flex.overflow-hidden {
   background:transparent !important;
 }
-/* Real transparent PNG overlays sourced from image libraries.
-   Two corner layers frame the UI; the winter PNG is a full-edge frame. */
+/* Seasonal artwork disabled until verified transparent assets are committed locally.
+   Do not use remote images with checkerboard backgrounds as page overlays. */
 html[data-season] body::before,
 html[data-season] body::after {
-  content:"";
-  position:fixed;
-  z-index:80;
-  pointer-events:none;
-  width:clamp(190px,30vw,440px);
-  height:clamp(190px,30vw,440px);
-  background-repeat:no-repeat;
-  background-size:contain;
-  opacity:.96;
-}
-html[data-season] body::before {
-  top:0;
-  left:0;
-  background-position:top left;
-}
-html[data-season] body::after {
-  right:0;
-  bottom:0;
-  background-position:bottom right;
-  transform:rotate(180deg);
-}
-html[data-season="spring"] body::before,
-html[data-season="spring"] body::after {
-  background-image:url("https://images.rawpixel.com/image_png_800/cHJpdmF0ZS9sci9pbWFnZXMvd2Vic2l0ZS8yMDI0LTExL3Jhd3BpeGVsb2ZmaWNlMl9hX3dhdGVyY29sb3JfaWxsdXN0cmF0aW9uX29mX3NwcmluZ19mbG93ZXJfd2l0aF8zYWRjNWEzOC0yZjMyLTQzZmMtYjI2Mi1jMmJlMzBjN2I2YTctbTNzaWJ2MGoucG5n.png");
-}
-html[data-season="summer"] body::before,
-html[data-season="summer"] body::after {
-  background-image:url("https://images.rawpixel.com/image_png_800/cHJpdmF0ZS9sci9pbWFnZXMvd2Vic2l0ZS8yMDI0LTA5L3Jhd3BpeGVsb2ZmaWNlN190cm9waWNhbF9mcmFtZV9wYWxtX2xlYXZlc29uX3doaXRlX2JhY2tncm91bmRfZGFkOThiYjctZGY5OC00YTZkLWIwMTMtN2QwMDZjYTA2ZjgzXzEucG5n.png");
-}
-html[data-season="autumn"] body::before,
-html[data-season="autumn"] body::after {
-  background-image:url("https://images.rawpixel.com/image_png_social_square/cHJpdmF0ZS9sci9pbWFnZXMvd2Vic2l0ZS8yMDI0LTA3L3Jhd3BpeGVsb2ZmaWNlOF9waG90b19vZl9hdXR1bW5fbWFwbGVfbGVhdmVzX2JvcmRlcl93aXRoX3NvZnRfbF8wNzk4OGIwNS02N2M0LTRlMjMtOWI4Ni05OTFkMmYzNGJkYTYucG5n.png");
-}
-html[data-season="winter"] body::before {
-  inset:0;
-  width:100vw;
-  height:100vh;
-  background-image:url("https://images.rawpixel.com/image_png_social_landscape/cHJpdmF0ZS9sci9pbWFnZXMvd2Vic2l0ZS8yMDI0LTA4L3Jhd3BpeGVsX29mZmljZV8zNF9jaHJpc3RtYXNfYm9yZGVyX3dpdGhfcGluZV9icmFuY2hlc19hbmRfc25vd19hYmEyZWE2ZS0wMGU1LTQ4YzUtOGVmZS0xNjFmYzVmMzllZjhfMS5wbmc.png");
-  background-size:100% 100%;
-  background-position:center;
-  opacity:.9;
-}
-html[data-season="winter"] body::after { display:none; }
-@media (max-width:768px) {
-  html[data-season] body::before,
-  html[data-season] body::after {
-    width:clamp(120px,42vw,230px);
-    height:clamp(120px,42vw,230px);
-    opacity:.82;
-  }
-  html[data-season="winter"] body::before {
-    width:100vw;
-    height:100vh;
-  }
+  content:none !important;
+  display:none !important;
+  background-image:none !important;
 }
 html[data-season] #main-content {
   background:transparent !important;
