@@ -12,6 +12,7 @@
   <link rel="stylesheet" href="css/modern-purple.css?v=20261207-1">
   <link rel="stylesheet" href="css/spotify-premium.css?v=20261207-2">
   <link rel="stylesheet" href="css/mobile-layout.css?v=20261207-mascot-polish-1">
+  <link rel="stylesheet" href="css/seasonal-themes.css?v=20261209-1">
 
   <style>
     * {
@@ -133,6 +134,17 @@ em-emoji-picker {
               <i class="fas fa-rotate mr-2"></i> Cập nhật lyrics tất cả
             </button>
             <div id="admin-lyrics-status" class="text-[11px] text-zinc-500 mt-2 leading-relaxed"></div>
+        <section id="season-admin-panel" aria-label="Quản lý giao diện theo mùa">
+          <label for="season-theme-select"><i class="fas fa-leaf mr-1"></i> Giao diện theo mùa</label>
+          <select id="season-theme-select">
+            <option value="spring">🌸 Mùa xuân</option>
+            <option value="summer">☀️ Mùa hạ</option>
+            <option value="autumn">🍂 Mùa thu</option>
+            <option value="winter">❄️ Mùa đông</option>
+          </select>
+          <button id="season-theme-apply" type="button" onclick="saveMelodySeason()">✓ Áp dụng toàn hệ thống</button>
+          <span id="season-admin-status" role="status"></span>
+        </section>
       </div>
     </div>
 
@@ -475,6 +487,7 @@ em-emoji-picker {
   <script type="module" src="js/melody3d.js"></script>
   <script src="js/voice.js"></script>
   <script src="js/app.js"></script>
+  <script src="js/seasonal-themes.js?v=20261209-1"></script>
 
   <!-- INTERNAL INITS -->
   <script>

@@ -686,6 +686,61 @@ function auth(req, res, next) {
 
 
 // ============================================================
+// GLOBAL SEASON THEME SETTINGS
+// ============================================================
+db.query(`
+  CREATE TABLE IF NOT EXISTS app_settings (
+    setting_key VARCHAR(100) NOT NULL PRIMARY KEY,
+    setting_value VARCHAR(100) NOT NULL,
+    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+  ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
+`, (err) => {
+  if (err) {
+    console.error('❌ Không thể tạo app_settings:', err.message);
+    return;
+  }
+  db.query(
+    "INSERT IGNORE INTO app_settings (setting_key, setting_value) VALUES ('season_theme', 'spring')",
+    insertErr => {
+      if (insertErr) console.error('❌ Không thể khởi tạo season_theme:', insertErr.message);
+      else console.log('✅ Seasonal theme settings ready');
+    }
+  );
+});
+
+const allowedSeasonThemes = ['spring', 'summer', 'autumn', 'winter'];
+
+app.get('/api/settings/season', (req, res) => {
+  db.query(
+    "SELECT setting_value FROM app_settings WHERE setting_key = 'season_theme' LIMIT 1",
+    (err, rows) => {
+      if (err) return res.status(500).json({ error: 'Không thể tải giao diện theo mùa' });
+      res.json({ success: true, season: rows?.[0]?.setting_value || 'spring' });
+    }
+  );
+});
+
+app.put('/api/settings/season', auth, (req, res) => {
+  if (req.user?.role !== 'admin') {
+    return res.status(403).json({ error: 'Chỉ admin mới được đổi giao diện theo mùa' });
+  }
+
+  const season = String(req.body?.season || '').trim().toLowerCase();
+  if (!allowedSeasonThemes.includes(season)) {
+    return res.status(400).json({ error: 'Mùa không hợp lệ' });
+  }
+
+  db.query(
+    "INSERT INTO app_settings (setting_key, setting_value) VALUES ('season_theme', ?) ON DUPLICATE KEY UPDATE setting_value = VALUES(setting_value)",
+    [season],
+    err => {
+      if (err) return res.status(500).json({ error: 'Không thể lưu giao diện theo mùa' });
+      res.json({ success: true, season });
+    }
+  );
+});
+
+// ============================================================
 // API ME
 // ============================================================
 
