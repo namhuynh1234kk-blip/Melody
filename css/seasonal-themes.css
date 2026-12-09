@@ -64,3 +64,89 @@ html[data-season="winter"]{--season-art:url("../assets/themes/winter.webp");--se
  #season-admin-panel{margin:10px 8px}
 }
 @media(prefers-reduced-motion:reduce){html[data-season] *{transition-duration:.01ms!important}}
+
+
+/* ===== Clarity + performance pass ===== */
+html[data-season] body { background-color:#07131b !important; }
+html[data-season] body > .fixed.inset-0.flex.overflow-hidden {
+  background-repeat:no-repeat !important;
+  background-position:center center !important;
+  background-size:100% 100% !important;
+  background-attachment:fixed !important;
+}
+html[data-season] #main-content,
+html[data-season] #main-content > div:first-child { background:transparent !important; }
+html[data-season] #main-content .song-card,
+html[data-season] #main-content .bg-zinc-900,
+html[data-season] #main-content .bg-zinc-900\/50,
+html[data-season] #main-content .bg-zinc-800\/50,
+html[data-season] #main-content [class*="bg-zinc-900/"] {
+  background:rgba(5,12,20,.16) !important;
+  -webkit-backdrop-filter:none !important;
+  backdrop-filter:none !important;
+  box-shadow:0 5px 18px rgba(0,0,0,.10) !important;
+}
+html[data-season] #main-content .song-card { border-color:var(--season-line) !important; }
+html[data-season] #player {
+  background:transparent !important;
+  -webkit-backdrop-filter:none !important;
+  backdrop-filter:none !important;
+}
+html[data-season] #player,
+html[data-season] #player * {
+  transition-property:color,background-color,border-color,opacity !important;
+  transition-duration:.14s !important;
+}
+html[data-season] .song-card { transition:transform .14s ease, border-color .14s ease !important; }
+html[data-season] #melody-ai-box {
+  background:rgba(4,12,18,.22) !important;
+  -webkit-backdrop-filter:none !important;
+  backdrop-filter:none !important;
+}
+@media (max-width:768px) {
+  html[data-season] body > .fixed.inset-0.flex.overflow-hidden {
+    background-size:auto 100dvh !important;
+    background-position:center center !important;
+    background-attachment:scroll !important;
+    background-color:#07131b !important;
+  }
+  html[data-season] #desktop-sidebar { display:none !important; }
+  html[data-season] #main-content > div:first-child {
+    padding:16px 12px calc(64px + 142px + 34px + env(safe-area-inset-bottom,0px)) !important;
+  }
+  html[data-season] #main-content .song-card,
+  html[data-season] #main-content .bg-zinc-900,
+  html[data-season] #main-content .bg-zinc-900\/50,
+  html[data-season] #main-content .bg-zinc-800\/50,
+  html[data-season] #main-content [class*="bg-zinc-900/"] {
+    background:rgba(3,13,22,.28) !important;
+    border-color:rgba(255,255,255,.22) !important;
+    -webkit-backdrop-filter:none !important;
+    backdrop-filter:none !important;
+  }
+  html[data-season] #player {
+    background:rgba(3,20,31,.72) !important;
+    border-top:1px solid rgba(255,255,255,.20) !important;
+    box-shadow:0 -8px 24px rgba(0,0,0,.16) !important;
+  }
+  html[data-season] body > .fixed.md\\:hidden,
+  html[data-season] .md\\:hidden.fixed.bottom-0 {
+    background:rgba(3,16,27,.94) !important;
+    border-top:1px solid rgba(255,255,255,.18) !important;
+    -webkit-backdrop-filter:none !important;
+    backdrop-filter:none !important;
+  }
+  html[data-season] #melody-ai-box {
+    background:rgba(3,14,24,.42) !important;
+    border-color:rgba(255,255,255,.20) !important;
+  }
+  html[data-season] .song-card:hover { transform:none !important; }
+}
+@media (max-width:380px) {
+  html[data-season] #main-content > div:first-child { padding-left:9px !important; padding-right:9px !important; }
+}
+@media (prefers-reduced-motion:reduce) {
+  html[data-season] *, html[data-season] *::before, html[data-season] *::after {
+    animation:none !important; transition:none !important; scroll-behavior:auto !important;
+  }
+}
