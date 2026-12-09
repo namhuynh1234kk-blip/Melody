@@ -14,8 +14,20 @@ html[data-season] body::before {
 }
 html[data-season] body > .fixed.inset-0.flex.overflow-hidden { background:transparent !important; }
 html[data-season] #main-content { background:rgba(0,0,0,.10) !important; }
-html[data-season] #desktop-sidebar { background:var(--season-sidebar) !important; border-color:var(--season-line) !important; backdrop-filter:blur(18px); }
-html[data-season] #player { background:var(--season-player) !important; border-color:var(--season-line) !important; backdrop-filter:blur(22px); }
+html[data-season] #desktop-sidebar { background:var(--season-sidebar) !important; border-color:var(--season-line) !important; backdrop-filter:blur(18px); position:relative; overflow:hidden; }
+html[data-season] #desktop-sidebar::after { content:""; position:absolute; inset:0; z-index:0; pointer-events:none; opacity:.34; background:url("../assets/themes/winter.svg") center/cover no-repeat; }
+html[data-season="spring"] #desktop-sidebar::after { background-image:url("../assets/themes/spring.svg"); }
+html[data-season="summer"] #desktop-sidebar::after { background-image:url("../assets/themes/summer.svg"); }
+html[data-season="autumn"] #desktop-sidebar::after { background-image:url("../assets/themes/autumn.svg"); }
+html[data-season="winter"] #desktop-sidebar::after { background-image:url("../assets/themes/winter.svg"); }
+html[data-season] #desktop-sidebar > * { position:relative; z-index:1; }
+html[data-season] #player { background:var(--season-player) !important; border-color:var(--season-line) !important; backdrop-filter:blur(22px); position:relative; overflow:hidden; }
+html[data-season] #player::before { content:""; position:absolute; inset:0; z-index:0; pointer-events:none; opacity:.26; background:url("../assets/themes/winter.svg") center/cover no-repeat; }
+html[data-season="spring"] #player::before { background-image:url("../assets/themes/spring.svg"); }
+html[data-season="summer"] #player::before { background-image:url("../assets/themes/summer.svg"); }
+html[data-season="autumn"] #player::before { background-image:url("../assets/themes/autumn.svg"); }
+html[data-season="winter"] #player::before { background-image:url("../assets/themes/winter.svg"); }
+html[data-season] #player > * { position:relative; z-index:1; }
 html[data-season] #main-content .song-card,
 html[data-season] #main-content .bg-zinc-900,
 html[data-season] #main-content .bg-zinc-900\/50,
