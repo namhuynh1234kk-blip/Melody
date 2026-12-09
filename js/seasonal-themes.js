@@ -9,7 +9,6 @@
     if(season==='basic'){root.removeAttribute('data-season');delete root.dataset.seasonLabel;}
     else {root.setAttribute('data-season',season);root.dataset.seasonLabel=SEASONS[season];}
     const select=document.getElementById('season-theme-select'); if(select) select.value=season;
-    window.dispatchEvent(new CustomEvent('melody:season-change',{detail:{season}}));
   }
   function setupAdminPanel(){const panel=document.getElementById('season-admin-panel');if(panel&&getUser()?.role==='admin')panel.style.display='block';}
   async function loadSeason(){
