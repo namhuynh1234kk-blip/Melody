@@ -53,10 +53,10 @@ html[data-season] #season-admin-panel select{width:100%;padding:9px;border-radiu
 html[data-season] #season-admin-panel button{width:100%;margin-top:8px;padding:9px;border-radius:10px;background:var(--season-accent);color:#07131a;font-size:12px;font-weight:800}
 #season-admin-panel{display:none;margin-top:12px;padding:12px;border-radius:14px}
 #season-admin-status{display:block;min-height:16px;margin-top:7px;font-size:11px;color:#fff}
-html[data-season="spring"]{--season-art:url("../assets/themes/spring.webp");--season-accent:#e7b35e;--season-line:rgba(239,179,91,.42);--season-panel:rgba(55,12,9,.60)}
-html[data-season="summer"]{--season-art:url("../assets/themes/summer.webp");--season-accent:#08d18b;--season-line:rgba(81,210,220,.4);--season-panel:rgba(4,54,76,.60)}
-html[data-season="autumn"]{--season-art:url("../assets/themes/autumn.webp");--season-accent:#e7a43e;--season-line:rgba(220,157,72,.4);--season-panel:rgba(53,31,14,.62)}
-html[data-season="winter"]{--season-art:url("../assets/themes/winter.webp");--season-accent:#8bdcf1;--season-line:rgba(177,220,245,.38);--season-panel:rgba(23,47,70,.62)}
+html[data-season="spring"]{--season-art:url("../assets/themes/Spring.png");--season-accent:#e7b35e;--season-line:rgba(239,179,91,.42);--season-panel:rgba(55,12,9,.60)}
+html[data-season="summer"]{--season-art:url("../assets/themes/Summer.png");--season-accent:#08d18b;--season-line:rgba(81,210,220,.4);--season-panel:rgba(4,54,76,.60)}
+html[data-season="autumn"]{--season-art:url("../assets/themes/autum.png");--season-accent:#e7a43e;--season-line:rgba(220,157,72,.4);--season-panel:rgba(53,31,14,.62)}
+html[data-season="winter"]{--season-art:url("../assets/themes/winter.png");--season-accent:#8bdcf1;--season-line:rgba(177,220,245,.38);--season-panel:rgba(23,47,70,.62)}
 @media(max-width:768px){
  html[data-season] body>.fixed.inset-0.flex.overflow-hidden{background-size:100% 100%!important}
  html[data-season] #desktop-sidebar{width:auto!important;min-width:0!important;max-width:none!important;flex:initial!important}
@@ -224,5 +224,31 @@ html[data-season] #main-content [class*="bg-zinc-900/"] {
 @media (prefers-reduced-motion: reduce) {
   html[data-season] body > .fixed.inset-0.flex.overflow-hidden {
     scroll-behavior: auto !important;
+  }
+}
+
+
+/* Final override: use the uploaded full-resolution PNG artwork. */
+html[data-season] body > .fixed.inset-0.flex.overflow-hidden {
+  background-size: cover !important;
+  background-position: center center !important;
+  background-repeat: no-repeat !important;
+  background-attachment: scroll !important;
+  filter: none !important;
+  opacity: 1 !important;
+}
+html[data-season] #main-content .song-card,
+html[data-season] #main-content .bg-zinc-900,
+html[data-season] #main-content .bg-zinc-900\\/50,
+html[data-season] #main-content .bg-zinc-800\\/50,
+html[data-season] #main-content [class*="bg-zinc-900/"] {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+@media (max-width: 768px) {
+  html[data-season] body > .fixed.inset-0.flex.overflow-hidden {
+    background-size: auto 100dvh !important;
+    background-position: center top !important;
+    background-attachment: scroll !important;
   }
 }
