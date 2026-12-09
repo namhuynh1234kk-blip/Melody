@@ -305,9 +305,10 @@
 
         recognition.onstart = () => {
             state.listening = true;
+            updateButton();
 
             if (!state.armed && !state.speaking) {
-                setStatus('Say “Hey Melody”...');
+                setStatus('Đang nghe • Nói “Hey Melody”');
             }
         };
 
@@ -334,7 +335,7 @@
             ) {
                 state.enabled = false;
                 state.listening = false;
-                setStatus('Microphone chưa được cấp quyền', 'error');
+                setStatus('Hãy cấp quyền microphone cho trang web', 'error');
                 updateButton();
                 return;
             }
@@ -346,10 +347,11 @@
 
         recognition.onend = () => {
             state.listening = false;
+            updateButton();
 
             if (state.enabled && !state.speaking) {
                 clearTimeout(state.restartTimer);
-                state.restartTimer = setTimeout(startRecognition, 350);
+                state.restartTimer = setTimeout(startRecognition, 500);
             }
         };
 
@@ -383,7 +385,8 @@
 
     function toggle() {
         if (!state.supported) {
-            setStatus('Browser này không hỗ trợ Voice', 'error');
+            setStatus('Trình duyệt này không hỗ trợ Voice', 'error');
+            updateButton();
             return;
         }
 
@@ -395,10 +398,10 @@
                 window.isMusicPlaying ? 'music' : 'idle'
             );
         } else {
+            // Chỉ khởi động SpeechRecognition sau thao tác bấm thật của người dùng.
+            // Không gọi TTS ở đây để tránh dừng microphone ngay sau khi vừa bật.
             state.enabled = true;
-            updateButton();
-            setStatus('Say “Hey Melody”...');
-            speak('Melody đang sẵn sàng. Hãy nói Hey Melody.');
+            setStatus('Đang khởi động microphone...', 'thinking');
             startRecognition();
         }
 
@@ -406,16 +409,32 @@
     }
 
     function updateButton() {
-        // Voice chạy nền, không có nút hiển thị.
+        const button = document.getElementById('melody-voice-indicator');
+        if (!button) return;
+
+        button.disabled = !state.supported;
+        button.setAttribute('aria-pressed', String(state.enabled));
+        button.classList.toggle('is-on', state.enabled);
+        button.classList.toggle('is-listening', state.listening);
+
+        const label = button.querySelector('span');
+        if (label) {
+            label.textContent = state.listening
+                ? 'Đang nghe'
+                : state.enabled ? 'Voice ON' : 'Voice';
+        }
+
+        button.title = !state.supported
+            ? 'Trình duyệt không hỗ trợ nhận diện giọng nói'
+            : state.enabled
+                ? 'Bấm để tắt Voice Melody'
+                : 'Bấm để bật Voice Melody';
     }
 
     function mount() {
         const widget = document.getElementById('melody-ai-widget');
-
         if (!widget) return;
 
-        // Không tạo button/status UI nữa: Voice chạy nền để không che giao diện.
-        // Giữ một phần tử ẩn để hệ thống có thể cập nhật trạng thái.
         if (!els.status) {
             const status = document.createElement('div');
             status.className = 'melody-voice-status melody-voice-status-hidden';
@@ -425,12 +444,21 @@
             els.status = status;
         }
 
-        if (!state.supported) return;
+        const button = document.getElementById('melody-voice-indicator');
+        if (button && !button.dataset.voiceBound) {
+            button.dataset.voiceBound = 'true';
+            button.addEventListener('click', toggle);
+        }
 
-        // Tự động bật microphone và bắt đầu chờ "Hey Melody".
-        state.enabled = true;
-        setStatus('Say “Hey Melody”...');
-        startRecognition();
+        if (!state.supported) {
+            setStatus('Trình duyệt này không hỗ trợ Voice', 'error');
+            updateButton();
+            return;
+        }
+
+        // Không tự bật mic khi tải trang. Người dùng chủ động bấm Voice.
+        updateButton();
+        if (!state.enabled) setStatus('Bấm Voice để bắt đầu nói');
     }
 
     window.melodyVoice = {
@@ -444,6 +472,7 @@
         stop: () => {
             state.enabled = false;
             stopRecognition();
+            setStatus('Voice đang tắt');
             updateButton();
         },
         isSupported: () => state.supported,
