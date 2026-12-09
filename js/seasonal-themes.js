@@ -10,7 +10,13 @@
     else {root.setAttribute('data-season',season);root.dataset.seasonLabel=SEASONS[season];}
     const select=document.getElementById('season-theme-select'); if(select) select.value=season;
   }
-  function setupAdminPanel(){const panel=document.getElementById('season-admin-panel');if(panel&&getUser()?.role==='admin')panel.style.display='block';}
+  function setupAdminPanel(){
+    const panel=document.getElementById('season-admin-panel');
+    if(!panel)return;
+    const isAdmin=getUser()?.role==='admin';
+    panel.style.display=isAdmin?'block':'none';
+    panel.setAttribute('aria-hidden',isAdmin?'false':'true');
+  }
   async function loadSeason(){
     try{const response=await fetch(API,{cache:'no-store'});if(!response.ok)throw new Error('HTTP '+response.status);const data=await response.json();applySeason(data.season);}
     catch(error){console.warn('Không tải được theme, trở về Basic:',error);applySeason('basic');}
