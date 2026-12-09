@@ -209,7 +209,6 @@ html[data-season="winter"] #main-content { background:radial-gradient(ellipse at
 html[data-season="winter"] #main-content .song-card { background:rgba(33,59,81,.80) !important; }
 
 @media (max-width:768px) {
-  html[data-season] body::before { background-size:100% 100%; background-position:center; }
   html[data-season] #main-content > div:first-child { padding:16px !important; }
   html[data-season] #desktop-sidebar { width:auto !important; min-width:0 !important; max-width:none !important; }
   #season-admin-panel { margin:10px 8px; }
