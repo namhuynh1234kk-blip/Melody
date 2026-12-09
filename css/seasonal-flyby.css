@@ -1,0 +1,19 @@
+/* Seasonal Flyby — image assets are transparent WebP cutouts. */
+.melody-season-flyby{
+  position:fixed;left:0;z-index:1200;pointer-events:none;user-select:none;
+  width:clamp(220px,30vw,470px);height:auto;max-height:34vh;object-fit:contain;
+  transform:translate3d(-115vw,0,0);
+  animation:melodySeasonFlybyPass 10s linear both;
+  will-change:transform;
+}
+@keyframes melodySeasonFlybyPass{
+  from{transform:translate3d(-115vw,0,0) rotate(-1deg)}
+  48%{transform:translate3d(42vw,-2vh,0) rotate(0deg)}
+  to{transform:translate3d(115vw,0,0) rotate(1deg)}
+}
+.season-flyby-admin-toggle{display:flex!important;align-items:center;gap:8px;margin-top:12px!important;padding:9px;border:1px solid rgba(255,255,255,.15);border-radius:10px;background:rgba(0,0,0,.22);cursor:pointer}
+.season-flyby-admin-toggle input{width:16px;height:16px;accent-color:#10b981}
+.season-flyby-admin-toggle span{font-size:12px;font-weight:700}
+.season-flyby-hint{display:block;color:rgba(255,255,255,.65);font-size:10px;line-height:1.4;margin:5px 2px}
+@media(max-width:768px){.melody-season-flyby{width:clamp(180px,58vw,290px);max-height:24vh;animation-duration:9s}}
+@media(prefers-reduced-motion:reduce){.melody-season-flyby{display:none!important;animation:none!important}}
