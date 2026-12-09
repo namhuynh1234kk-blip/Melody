@@ -1,219 +1,66 @@
-/* MelodyVN seasonal skins — tuned to the four supplied 1399x704 references.
-   The base DOM, player and all existing interactions remain unchanged. */
-:root {
-  --season-accent:#10b981;
-  --season-line:rgba(255,255,255,.15);
-  --season-panel:rgba(10,10,10,.72);
-  --season-sidebar:#09090b;
-  --season-player:#09090b;
-  --season-page:#09090b;
+/* Full seasonal artwork: each file is the user's supplied 4-panel background.
+   Artwork itself supplies the sidebar, content frame and player frame. */
+:root{--season-accent:#10b981;--season-line:rgba(255,255,255,.16);--season-panel:rgba(8,12,18,.58);--season-text:#f8fafc}
+html[data-season] body{background:#07131b!important;color:var(--season-text)}
+html[data-season] body>.fixed.inset-0.flex.overflow-hidden{
+  background-image:var(--season-art)!important;background-position:center!important;
+  background-repeat:no-repeat!important;background-size:100% 100%!important;
 }
-html[data-season] body {
-  background:var(--season-page) !important;
-  transition:background-color .35s ease,color .25s ease;
+html[data-season] #desktop-sidebar{
+  width:13.35%!important;min-width:0!important;max-width:none!important;
+  flex:0 0 13.35%!important;background:transparent!important;border:0!important;
+  padding:20px 10px!important;backdrop-filter:none!important
 }
-html[data-season] body > .fixed.inset-0.flex.overflow-hidden {
-  background:transparent !important;
+html[data-season] #desktop-sidebar #logo-home{font-size:23px!important;margin-bottom:30px!important;color:var(--season-accent)!important}
+html[data-season] #desktop-sidebar nav{gap:18px!important}
+html[data-season] #desktop-sidebar nav a,html[data-season] #desktop-sidebar>button{
+  color:rgba(255,255,255,.88)!important;font-size:13px!important;font-weight:600;
+  border-radius:10px;padding:8px 9px
 }
-/* Seasonal artwork disabled until verified transparent assets are committed locally.
-   Do not use remote images with checkerboard backgrounds as page overlays. */
-html[data-season] body::before,
-html[data-season] body::after {
-  content:none !important;
-  display:none !important;
-  background-image:none !important;
+html[data-season] #desktop-sidebar nav a:hover,html[data-season] #desktop-sidebar nav a.active,
+html[data-season] #desktop-sidebar>button:hover{background:var(--season-panel)!important;color:#fff!important}
+html[data-season] #desktop-sidebar button[onclick="logout()"]{
+  background:var(--season-accent)!important;color:#07131a!important;border:1px solid var(--season-line);
+  border-radius:24px!important;min-height:40px;font-size:13px!important
 }
-html[data-season] #main-content {
-  background:transparent !important;
-  color:#f7f4f1;
+html[data-season] #desktop-sidebar #admin-upload-btn,html[data-season] #desktop-sidebar #admin-refresh-lyrics-btn{
+  border-radius:18px!important;min-height:38px;font-size:12px!important;font-weight:700!important
 }
-html[data-season] #desktop-sidebar {
-  width:13.25vw !important;
-  min-width:180px !important;
-  max-width:260px !important;
-  flex:0 0 13.25vw !important;
-  padding:20px !important;
-  background:var(--season-sidebar) !important;
-  border-right:1px solid var(--season-line) !important;
-  backdrop-filter:blur(10px);
+html[data-season] #main-content{background:transparent!important;color:#fff!important}
+html[data-season] #main-content>div:first-child{padding:26px 3.2vw 140px!important}
+html[data-season] #main-content input[type=text],html[data-season] #main-content input[type=search],
+html[data-season] #main-content select{background:var(--season-panel)!important;border-color:var(--season-line)!important;color:#fff!important}
+html[data-season] #main-content .song-card,html[data-season] #main-content .bg-zinc-900,
+html[data-season] #main-content .bg-zinc-900\/50,html[data-season] #main-content .bg-zinc-800\/50,
+html[data-season] #main-content [class*="bg-zinc-900/"]{
+  background:var(--season-panel)!important;border-color:var(--season-line)!important;
+  backdrop-filter:blur(8px)
 }
-html[data-season] #desktop-sidebar #logo-home {
-  font-size:23px !important;
-  line-height:1.2;
-  color:var(--season-accent) !important;
-  margin-bottom:34px !important;
+html[data-season] #main-content .song-card{border:1px solid var(--season-line)!important;border-radius:12px!important}
+html[data-season] #main-content .song-card:hover{transform:translateY(-3px)}
+html[data-season] #player{
+  background:transparent!important;border:0!important;box-shadow:none!important;
+  backdrop-filter:none!important
 }
-html[data-season] #desktop-sidebar nav { gap:22px !important; }
-html[data-season] #desktop-sidebar nav a,
-html[data-season] #desktop-sidebar > button {
-  color:rgba(255,255,255,.82) !important;
-  font-size:14px !important;
-  font-weight:600;
-  border-radius:10px;
-  padding:8px 10px;
-  transition:background .2s ease,color .2s ease;
+html[data-season] #player input[type=range]{accent-color:var(--season-accent)!important}
+html[data-season] #player button:hover{color:var(--season-accent)!important}
+html[data-season] #season-admin-panel{
+  display:none;margin-top:12px;padding:12px;border:1px solid var(--season-line);
+  border-radius:14px;background:rgba(0,0,0,.3)
 }
-html[data-season] #desktop-sidebar nav a:hover,
-html[data-season] #desktop-sidebar nav a.active,
-html[data-season] #desktop-sidebar > button:hover {
-  color:#fff !important;
-  background:var(--season-panel) !important;
+html[data-season] #season-admin-panel label{display:block;font-size:12px;margin-bottom:7px;color:#fff}
+html[data-season] #season-admin-panel select{width:100%;padding:9px;border-radius:9px;background:#10212b;color:#fff;border:1px solid var(--season-line)}
+html[data-season] #season-admin-panel button{width:100%;margin-top:8px;padding:9px;border-radius:10px;background:var(--season-accent);color:#07131a;font-size:12px;font-weight:800}
+#season-admin-panel{display:none;margin-top:12px;padding:12px;border-radius:14px}
+#season-admin-status{display:block;min-height:16px;margin-top:7px;font-size:11px;color:#fff}
+html[data-season="spring"]{--season-art:url("../assets/themes/spring.webp");--season-accent:#e7b35e;--season-line:rgba(239,179,91,.42);--season-panel:rgba(55,12,9,.60)}
+html[data-season="summer"]{--season-art:url("../assets/themes/summer.webp");--season-accent:#08d18b;--season-line:rgba(81,210,220,.4);--season-panel:rgba(4,54,76,.60)}
+html[data-season="autumn"]{--season-art:url("../assets/themes/autumn.webp");--season-accent:#e7a43e;--season-line:rgba(220,157,72,.4);--season-panel:rgba(53,31,14,.62)}
+html[data-season="winter"]{--season-art:url("../assets/themes/winter.webp");--season-accent:#8bdcf1;--season-line:rgba(177,220,245,.38);--season-panel:rgba(23,47,70,.62)}
+@media(max-width:768px){
+ html[data-season] body>.fixed.inset-0.flex.overflow-hidden{background-size:100% 100%!important}
+ html[data-season] #desktop-sidebar{width:auto!important;min-width:0!important;max-width:none!important;flex:initial!important}
+ html[data-season] #main-content>div:first-child{padding:16px 14px calc(64px + 142px + 30px)!important}
+ #season-admin-panel{margin:10px 8px}
 }
-html[data-season] #desktop-sidebar button[onclick="logout()"] {
-  border:1px solid var(--season-line);
-  background:var(--season-accent) !important;
-  color:#07130f !important;
-  border-radius:22px !important;
-  min-height:42px;
-  font-size:13px !important;
-}
-html[data-season] #desktop-sidebar #admin-upload-btn,
-html[data-season] #desktop-sidebar #admin-refresh-lyrics-btn {
-  border-radius:13px !important;
-  min-height:40px;
-  font-size:13px !important;
-  font-weight:700 !important;
-  box-shadow:0 5px 18px rgba(0,0,0,.16);
-}
-
-html[data-season] #main-content > div:first-child {
-  padding:3.1vw !important;
-}
-html[data-season] #greeting-text {
-  letter-spacing:-.045em;
-  font-weight:800 !important;
-}
-html[data-season] #main-content input[type="text"],
-html[data-season] #main-content input[type="search"],
-html[data-season] #main-content select {
-  background:var(--season-panel) !important;
-  border-color:var(--season-line) !important;
-  color:#fff !important;
-  border-radius:18px;
-}
-html[data-season] #main-content .song-card,
-html[data-season] #main-content .bg-zinc-900,
-html[data-season] #main-content .bg-zinc-900\/50,
-html[data-season] #main-content .bg-zinc-800\/50,
-html[data-season] #main-content [class*="bg-zinc-900/"] {
-  background-color:var(--season-panel) !important;
-  border-color:var(--season-line) !important;
-  backdrop-filter:blur(13px);
-}
-html[data-season] #main-content .song-card {
-  border:1px solid var(--season-line) !important;
-  border-radius:12px !important;
-  box-shadow:0 8px 24px rgba(0,0,0,.14);
-}
-html[data-season] #main-content .song-card:hover {
-  transform:translateY(-3px);
-  box-shadow:0 12px 28px rgba(0,0,0,.24);
-}
-html[data-season] #main-content button {
-  transition:background-color .2s ease,border-color .2s ease,transform .2s ease;
-}
-html[data-season] #player {
-  background:var(--season-player) !important;
-  border-top:1px solid var(--season-line) !important;
-  backdrop-filter:blur(18px);
-  box-shadow:0 -10px 35px rgba(0,0,0,.16);
-}
-html[data-season] #player input[type="range"] { accent-color:var(--season-accent) !important; }
-html[data-season] #player button:hover { color:var(--season-accent) !important; }
-
-html[data-season] #season-admin-panel {
-  display:none;
-  margin-top:12px;
-  padding:12px;
-  border:1px solid var(--season-line);
-  border-radius:15px;
-  background:var(--season-panel);
-  backdrop-filter:blur(14px);
-}
-html[data-season] #season-admin-panel label {
-  display:block;
-  font-size:12px;
-  margin-bottom:7px;
-  color:#f3f4f6;
-}
-html[data-season] #season-admin-panel select {
-  width:100%;
-  padding:9px 10px;
-  border-radius:9px;
-  color:#fff;
-  background:rgba(0,0,0,.42);
-  border:1px solid var(--season-line);
-  outline:none;
-  font-size:13px;
-}
-html[data-season] #season-admin-panel button {
-  width:100%;
-  margin-top:8px;
-  padding:9px;
-  border-radius:10px;
-  font-size:13px;
-  font-weight:800;
-  background:var(--season-accent);
-  color:#101010;
-}
-#season-admin-panel { display:none; margin-top:12px; padding:12px; border-radius:14px; }
-#season-admin-status { display:block; min-height:16px; margin-top:7px; font-size:11px; color:#f3f4f6; }
-
-/* SPRING — deep oxblood canvas, lacquer-red sidebar/player, gold trim. */
-html[data-season="spring"] {
-  --season-page:#2b0d08;
-  --season-accent:#e6ad50;
-  --season-line:rgba(218,154,74,.38);
-  --season-panel:rgba(50,17,10,.82);
-  --season-sidebar:linear-gradient(180deg,#75130f 0%,#4a0c0a 100%);
-  --season-player:linear-gradient(90deg,#6c100d 0%,#8d1b13 52%,#65100c 100%);
-}
-html[data-season="spring"] #main-content { background:radial-gradient(ellipse at 50% 0%,rgba(115,34,18,.24),transparent 60%) !important; }
-html[data-season="spring"] #desktop-sidebar #logo-home { color:#f4d18a !important; }
-html[data-season="spring"] #main-content .song-card { background:rgba(55,19,12,.76) !important; }
-
-/* SUMMER — ocean teal, turquoise glass, palm/beach edge art. */
-html[data-season="summer"] {
-  --season-page:#07334a;
-  --season-accent:#08d18b;
-  --season-line:rgba(79,205,214,.34);
-  --season-panel:rgba(7,53,73,.78);
-  --season-sidebar:linear-gradient(180deg,#06465d 0%,#032c43 100%);
-  --season-player:linear-gradient(90deg,#06364e 0%,#07516a 50%,#06364e 100%);
-}
-html[data-season="summer"] #main-content { background:radial-gradient(ellipse at 70% 0%,rgba(49,190,198,.18),transparent 55%) !important; }
-html[data-season="summer"] #main-content .song-card { background:rgba(8,62,83,.76) !important; }
-
-/* AUTUMN — dark roasted brown, amber outlines and warm controls. */
-html[data-season="autumn"] {
-  --season-page:#24160d;
-  --season-accent:#e3a13b;
-  --season-line:rgba(204,143,65,.38);
-  --season-panel:rgba(51,31,16,.84);
-  --season-sidebar:linear-gradient(180deg,#492b16 0%,#24160d 100%);
-  --season-player:linear-gradient(90deg,#38200f 0%,#583316 50%,#321c0d 100%);
-}
-html[data-season="autumn"] #main-content { background:radial-gradient(ellipse at 55% 0%,rgba(155,92,33,.18),transparent 58%) !important; }
-html[data-season="autumn"] #main-content .song-card { background:rgba(59,36,18,.78) !important; }
-
-/* WINTER — midnight navy, icy glass and frost-blue accents. */
-html[data-season="winter"] {
-  --season-page:#0b1c31;
-  --season-accent:#82d8ed;
-  --season-line:rgba(164,212,240,.34);
-  --season-panel:rgba(24,49,72,.82);
-  --season-sidebar:linear-gradient(180deg,#111d38 0%,#071b2c 100%);
-  --season-player:linear-gradient(90deg,#10283e 0%,#35566a 50%,#10283e 100%);
-}
-html[data-season="winter"] #main-content { background:radial-gradient(ellipse at 55% 0%,rgba(104,164,192,.18),transparent 58%) !important; }
-html[data-season="winter"] #main-content .song-card { background:rgba(33,59,81,.80) !important; }
-
-@media (max-width:768px) {
-  html[data-season] #main-content > div:first-child { padding:16px !important; }
-  html[data-season] #desktop-sidebar { width:auto !important; min-width:0 !important; max-width:none !important; }
-  #season-admin-panel { margin:10px 8px; }
-}
-@media (prefers-reduced-motion:reduce) {
-  html[data-season] *,html[data-season] body { transition-duration:.01ms !important; }
-}
-
+@media(prefers-reduced-motion:reduce){html[data-season] *{transition-duration:.01ms!important}}
