@@ -2916,7 +2916,8 @@ function resetMelodyAIConversation() {
 // ====================== SONG RENDER ======================
 
 function renderSongList(
-    songArray = window.songs
+    songArray = window.songs,
+    preservePage = false
 ) {
 
     const container =
@@ -2927,6 +2928,7 @@ function renderSongList(
 
     if (!container) return;
 
+    document.getElementById('song-list-pagination')?.remove();
 
     if (
         !songArray ||
@@ -2947,8 +2949,11 @@ function renderSongList(
     }
 
 
-    // Mỗi lần render danh sách mới (tìm kiếm, lọc, đổi khu vực) quay về trang 1.
-    // Khi bấm chuyển trang, giữ nguyên dữ liệu và chỉ render lát cắt hiện tại.
+    // Danh sách mới (tìm kiếm/lọc/thư viện) bắt đầu từ trang 1.
+    // Chỉ giữ trang hiện tại khi người dùng bấm nút phân trang.
+    if (!preservePage || currentSongListData !== songArray) {
+        currentSongListPage = 1;
+    }
     currentSongListData = songArray;
     currentSongListPage = Math.max(
         1,
@@ -2958,8 +2963,6 @@ function renderSongList(
     const totalPages = Math.ceil(songArray.length / SONGS_PER_PAGE);
     const startIndex = (currentSongListPage - 1) * SONGS_PER_PAGE;
     const visibleSongs = songArray.slice(startIndex, startIndex + SONGS_PER_PAGE);
-
-    document.getElementById('song-list-pagination')?.remove();
 
     container.innerHTML = '';
 
@@ -3260,7 +3263,7 @@ function changeSongListPage(direction) {
     if (nextPage < 1 || nextPage > totalPages) return;
 
     currentSongListPage = nextPage;
-    renderSongList(currentSongListData);
+    renderSongList(currentSongListData, true);
 
     document.getElementById('song-list')?.scrollIntoView({
         behavior: 'smooth',
