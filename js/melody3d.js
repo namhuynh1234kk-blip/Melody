@@ -176,6 +176,10 @@
           html[data-season="summer"] .season-trousers { fill:#d7e8dc; }
           html[data-season="autumn"] .season-trousers { fill:#59402c; }
           html[data-season="winter"] .season-trousers { fill:#8e2630; }
+          html[data-season="spring"] .season-pants { fill:#8e2630; }
+          html[data-season="summer"] .season-pants { fill:#d7e8dc; }
+          html[data-season="autumn"] .season-pants { fill:#59402c; }
+          html[data-season="winter"] .season-pants { fill:#8e2630; }
         </style>
       </defs>
 
@@ -334,8 +338,8 @@
         <g class="arm arm-l"><path class="arm-sleeve" d="M60 180 Q43 184 43 210 Q46 224 59 219 L73 193Z" fill="#07936f"/><circle cx="48" cy="219" r="14" fill="url(#metal)"/><circle cx="41" cy="211" r="6" fill="#f2ffff"/><path d="M38 207 Q34 198 40 196 Q47 196 48 207" fill="#f2ffff"/></g>
         <g class="arm arm-r"><path class="arm-sleeve" d="M160 180 Q177 184 177 210 Q174 224 161 219 L147 193Z" fill="#07936f"/><circle cx="172" cy="219" r="14" fill="url(#metal)"/></g>
 
-        <path d="M69 235 Q88 228 108 235 L106 279 L70 279Z" fill="#0b1114" stroke="#182327" stroke-width="4"/>
-        <path d="M112 235 Q132 228 151 235 L150 279 L113 279Z" fill="#0b1114" stroke="#182327" stroke-width="4"/>
+        <path class="season-pants" d="M69 235 Q88 228 108 235 L106 279 L70 279Z" fill="#0b1114" stroke="#182327" stroke-width="4"/>
+        <path class="season-pants" d="M112 235 Q132 228 151 235 L150 279 L113 279Z" fill="#0b1114" stroke="#182327" stroke-width="4"/>
         <path d="M65 247 Q78 256 91 251 M121 251 Q136 256 151 247" stroke="#273338" stroke-width="4" fill="none"/>
 
         <g class="shoe shoe-l"><path d="M65 270 Q79 266 103 274 L101 294 Q84 302 57 294 L53 284Z" fill="url(#shoe)" stroke="#263238" stroke-width="3"/><path d="M56 289 Q80 297 101 291 L104 301 Q78 310 54 301Z" fill="#eef8f7"/><path d="M61 278 L91 281 M59 284 L88 287" stroke="#15dca7" stroke-width="4"/></g>
