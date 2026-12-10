@@ -160,26 +160,26 @@
 
           /* Seasonal outfits — the original face, headphones and animation stay untouched. */
           .season-outfit { display:none; }
-          html[data-season="spring"] .season-spring,
-          html[data-season="summer"] .season-summer,
-          html[data-season="autumn"] .season-autumn,
-          html[data-season="winter"] .season-winter { display:inline; }
-          html[data-season="spring"] .hoodie { fill:#b51f2b; stroke:#7b1720; }
-          html[data-season="summer"] .hoodie { fill:#f2c75c; stroke:#8d6b2d; }
-          html[data-season="autumn"] .hoodie { fill:#b87932; stroke:#70431f; }
-          html[data-season="winter"] .hoodie { fill:#b51f2b; stroke:#761923; }
-          html[data-season="spring"] .arm-sleeve { fill:#a91f2a; }
-          html[data-season="summer"] .arm-sleeve { fill:#f0c45b; }
-          html[data-season="autumn"] .arm-sleeve { fill:#b87932; }
-          html[data-season="winter"] .arm-sleeve { fill:#b51f2b; }
-          html[data-season="spring"] .season-trousers { fill:#8e2630; }
-          html[data-season="summer"] .season-trousers { fill:#d7e8dc; }
-          html[data-season="autumn"] .season-trousers { fill:#59402c; }
-          html[data-season="winter"] .season-trousers { fill:#8e2630; }
-          html[data-season="spring"] .season-pants { fill:#8e2630; }
-          html[data-season="summer"] .season-pants { fill:#d7e8dc; }
-          html[data-season="autumn"] .season-pants { fill:#59402c; }
-          html[data-season="winter"] .season-pants { fill:#8e2630; }
+          .melody-avatar-svg[data-season="spring"] .season-spring,
+          .melody-avatar-svg[data-season="summer"] .season-summer,
+          .melody-avatar-svg[data-season="autumn"] .season-autumn,
+          .melody-avatar-svg[data-season="winter"] .season-winter { display:inline; }
+          .melody-avatar-svg[data-season="spring"] .hoodie { fill:#b51f2b; stroke:#7b1720; }
+          .melody-avatar-svg[data-season="summer"] .hoodie { fill:#f2c75c; stroke:#8d6b2d; }
+          .melody-avatar-svg[data-season="autumn"] .hoodie { fill:#b87932; stroke:#70431f; }
+          .melody-avatar-svg[data-season="winter"] .hoodie { fill:#b51f2b; stroke:#761923; }
+          .melody-avatar-svg[data-season="spring"] .arm-sleeve { fill:#a91f2a; }
+          .melody-avatar-svg[data-season="summer"] .arm-sleeve { fill:#f0c45b; }
+          .melody-avatar-svg[data-season="autumn"] .arm-sleeve { fill:#b87932; }
+          .melody-avatar-svg[data-season="winter"] .arm-sleeve { fill:#b51f2b; }
+          .melody-avatar-svg[data-season="spring"] .season-trousers { fill:#8e2630; }
+          .melody-avatar-svg[data-season="summer"] .season-trousers { fill:#d7e8dc; }
+          .melody-avatar-svg[data-season="autumn"] .season-trousers { fill:#59402c; }
+          .melody-avatar-svg[data-season="winter"] .season-trousers { fill:#8e2630; }
+          .melody-avatar-svg[data-season="spring"] .season-pants { fill:#8e2630; }
+          .melody-avatar-svg[data-season="summer"] .season-pants { fill:#d7e8dc; }
+          .melody-avatar-svg[data-season="autumn"] .season-pants { fill:#59402c; }
+          .melody-avatar-svg[data-season="winter"] .season-pants { fill:#8e2630; }
         </style>
       </defs>
 
@@ -419,6 +419,19 @@
         root = host;
         root.classList.add('melody-avatar-root');
         root.innerHTML = svg;
+        const avatarSvg = root.querySelector('.melody-avatar-svg');
+        const syncSeason = () => {
+            if (avatarSvg) avatarSvg.dataset.season = document.documentElement.dataset.season || 'basic';
+        };
+        syncSeason();
+        if (window.melodySeasonObserver) window.melodySeasonObserver.disconnect();
+        if (avatarSvg && window.MutationObserver) {
+            window.melodySeasonObserver = new MutationObserver(syncSeason);
+            window.melodySeasonObserver.observe(document.documentElement, {
+                attributes: true,
+                attributeFilter: ['data-season']
+            });
+        }
         setState(currentState);
         scheduleBlink();
         return api;
