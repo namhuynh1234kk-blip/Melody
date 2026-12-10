@@ -157,6 +157,25 @@
           @keyframes noteFloat { from { transform: translateY(4px) scale(.9); opacity: .65; } to { transform: translateY(-7px) scale(1.08); opacity: 1; } }
           @keyframes sleepBreath { 0%,100% { transform: translateY(0) scaleY(1); } 50% { transform: translateY(2px) scaleY(.99); } }
           @keyframes zFloat { 0% { transform: translate(0,5px) scale(.85); opacity: .35; } 100% { transform: translate(7px,-7px) scale(1.08); opacity: 1; } }
+
+          /* Seasonal outfits — the original face, headphones and animation stay untouched. */
+          .season-outfit { display:none; }
+          html[data-season="spring"] .season-spring,
+          html[data-season="summer"] .season-summer,
+          html[data-season="autumn"] .season-autumn,
+          html[data-season="winter"] .season-winter { display:inline; }
+          html[data-season="spring"] .hoodie { fill:#b51f2b; stroke:#7b1720; }
+          html[data-season="summer"] .hoodie { fill:#f2c75c; stroke:#8d6b2d; }
+          html[data-season="autumn"] .hoodie { fill:#b87932; stroke:#70431f; }
+          html[data-season="winter"] .hoodie { fill:#b51f2b; stroke:#761923; }
+          html[data-season="spring"] .arm-sleeve { fill:#a91f2a; }
+          html[data-season="summer"] .arm-sleeve { fill:#f0c45b; }
+          html[data-season="autumn"] .arm-sleeve { fill:#b87932; }
+          html[data-season="winter"] .arm-sleeve { fill:#b51f2b; }
+          html[data-season="spring"] .season-trousers { fill:#8e2630; }
+          html[data-season="summer"] .season-trousers { fill:#d7e8dc; }
+          html[data-season="autumn"] .season-trousers { fill:#59402c; }
+          html[data-season="winter"] .season-trousers { fill:#8e2630; }
         </style>
       </defs>
 
@@ -247,6 +266,33 @@
           <path d="M58 91 Q82 84 104 87" fill="none" stroke="#d9fffa" stroke-width="2" opacity=".14"/>
         </g>
 
+        <!-- Seasonal headwear: stays clear of the LED strip and face display. -->
+        <g class="season-outfit season-spring">
+          <path d="M65 28 Q110 -2 155 28 L149 39 Q110 20 71 39Z" fill="#a91f2a" stroke="#f5c56a" stroke-width="3"/>
+          <path d="M76 25 Q110 9 144 25" fill="none" stroke="#f7d98a" stroke-width="3"/>
+          <g fill="#ffd56c" stroke="#9d3a27" stroke-width="1.2">
+            <circle cx="73" cy="35" r="5"/><circle cx="67" cy="31" r="3"/><circle cx="79" cy="29" r="3"/>
+            <circle cx="147" cy="35" r="5"/><circle cx="141" cy="29" r="3"/><circle cx="153" cy="31" r="3"/>
+          </g>
+        </g>
+        <g class="season-outfit season-summer">
+          <path d="M66 28 Q72 3 110 1 Q148 3 154 28 Q110 20 66 28Z" fill="#c99b52" stroke="#76552c" stroke-width="3"/>
+          <path d="M54 29 Q110 18 166 29 L161 37 Q110 30 59 37Z" fill="#e4c17a" stroke="#76552c" stroke-width="2"/>
+          <path d="M77 17 Q110 8 143 17" fill="none" stroke="#f5dfaa" stroke-width="3"/>
+        </g>
+        <g class="season-outfit season-autumn">
+          <path d="M65 31 Q69 3 110 3 Q151 3 155 31 L151 40 Q110 29 69 40Z" fill="#b87932" stroke="#70431f" stroke-width="3"/>
+          <path d="M66 31 Q110 21 154 31 L153 39 Q110 32 67 39Z" fill="#d49a4e"/>
+          <path d="M83 13 Q110 3 137 13" fill="none" stroke="#e8bd78" stroke-width="3"/>
+          <path d="M76 22 L144 22" stroke="#70431f" stroke-width="2" stroke-dasharray="3 3"/>
+        </g>
+        <g class="season-outfit season-winter">
+          <path d="M67 30 Q70 2 109 2 Q144 2 153 27 L143 34 Q110 23 76 37Z" fill="#b51f2b" stroke="#7b1720" stroke-width="3"/>
+          <path d="M68 29 Q110 19 153 28 L151 38 Q110 29 69 39Z" fill="#fff7e8" stroke="#d8d0c4" stroke-width="2"/>
+          <path d="M139 11 Q163 2 166 24 Q164 34 151 36 L145 27Z" fill="#b51f2b" stroke="#7b1720" stroke-width="2"/>
+          <circle cx="164" cy="25" r="7" fill="#fff7e8" stroke="#d8d0c4" stroke-width="2"/>
+        </g>
+
         <path d="M82 153 Q110 166 138 153 L148 180 Q110 198 72 180Z" fill="#075c4c"/>
         <path class="hoodie" d="M65 169 Q110 151 155 169 Q171 182 167 224 Q153 246 110 250 Q67 246 53 224 Q49 182 65 169Z" fill="url(#hoodie)" stroke="#064f43" stroke-width="4"/>
         <path d="M72 171 Q110 137 148 171 L140 190 Q110 178 80 190Z" fill="#08745b"/>
@@ -255,8 +301,38 @@
         <circle cx="95" cy="211" r="4" fill="#e9fffb"/><circle cx="125" cy="211" r="4" fill="#e9fffb"/>
         <g transform="translate(99 190)" fill="#f4fffd"><rect x="12" y="0" width="4" height="24" rx="2"/><path d="M15 1 L27 0 L27 5 L15 7Z"/><ellipse cx="9" cy="24" rx="7" ry="5"/></g>
 
-        <g class="arm arm-l"><path d="M60 180 Q43 184 43 210 Q46 224 59 219 L73 193Z" fill="#07936f"/><circle cx="48" cy="219" r="14" fill="url(#metal)"/><circle cx="41" cy="211" r="6" fill="#f2ffff"/><path d="M38 207 Q34 198 40 196 Q47 196 48 207" fill="#f2ffff"/></g>
-        <g class="arm arm-r"><path d="M160 180 Q177 184 177 210 Q174 224 161 219 L147 193Z" fill="#07936f"/><circle cx="172" cy="219" r="14" fill="url(#metal)"/></g>
+        <!-- Outfit overlays sit above the original hoodie without changing the robot silhouette. -->
+        <g class="season-outfit season-spring">
+          <path d="M65 169 Q110 151 155 169 Q171 182 167 224 Q153 246 110 250 Q67 246 53 224 Q49 182 65 169Z" fill="#b51f2b" stroke="#f2c76b" stroke-width="2.5"/>
+          <path d="M110 164 L110 245 M77 179 Q110 190 143 179" fill="none" stroke="#f6d98d" stroke-width="2"/>
+          <g fill="#ffd46b" stroke="#8e2029" stroke-width="1">
+            <circle cx="84" cy="202" r="5"/><circle cx="78" cy="197" r="3"/><circle cx="90" cy="197" r="3"/>
+            <circle cx="136" cy="218" r="5"/><circle cx="130" cy="213" r="3"/><circle cx="142" cy="213" r="3"/>
+          </g>
+          <path d="M94 177 L97 210 M126 177 L123 210" stroke="#f8e8b7" stroke-width="2"/>
+        </g>
+        <g class="season-outfit season-summer">
+          <path d="M65 169 Q110 151 155 169 Q171 182 167 224 Q153 246 110 250 Q67 246 53 224 Q49 182 65 169Z" fill="#f0c45b" stroke="#2d9b9a" stroke-width="2.5"/>
+          <path d="M110 164 L110 246 M73 184 Q110 198 147 184" fill="none" stroke="#fff2c7" stroke-width="2"/>
+          <path d="M80 181 l8 9 -7 9 8 9 M140 181 l-8 9 7 9 -8 9" fill="none" stroke="#238f78" stroke-width="3" stroke-linecap="round"/>
+          <path d="M92 174 L110 191 L128 174" fill="#f7e7bd" stroke="#2d9b9a" stroke-width="2"/>
+        </g>
+        <g class="season-outfit season-autumn">
+          <path d="M65 169 Q110 151 155 169 Q171 182 167 224 Q153 246 110 250 Q67 246 53 224 Q49 182 65 169Z" fill="#b87932" stroke="#70431f" stroke-width="2.5"/>
+          <path d="M110 169 L110 246" stroke="#e7bd7b" stroke-width="3"/>
+          <path d="M74 184 Q110 197 146 184" fill="none" stroke="#e2a65a" stroke-width="2"/>
+          <path d="M87 178 L101 202 L91 225 M133 178 L119 202 L129 225" fill="none" stroke="#70431f" stroke-width="2.5"/>
+        </g>
+        <g class="season-outfit season-winter">
+          <path d="M65 169 Q110 151 155 169 Q171 182 167 224 Q153 246 110 250 Q67 246 53 224 Q49 182 65 169Z" fill="#b51f2b" stroke="#fff1dc" stroke-width="3"/>
+          <path d="M110 166 L110 245" stroke="#fff7e8" stroke-width="3"/>
+          <path d="M67 180 Q110 194 153 180" fill="none" stroke="#fff7e8" stroke-width="5" stroke-linecap="round"/>
+          <path d="M82 177 L95 211 M138 177 L125 211" stroke="#fff7e8" stroke-width="2"/>
+          <path d="M90 177 Q110 190 130 177 L125 194 Q110 202 95 194Z" fill="#168a69" stroke="#0e624e" stroke-width="2"/>
+        </g>
+
+        <g class="arm arm-l"><path class="arm-sleeve" d="M60 180 Q43 184 43 210 Q46 224 59 219 L73 193Z" fill="#07936f"/><circle cx="48" cy="219" r="14" fill="url(#metal)"/><circle cx="41" cy="211" r="6" fill="#f2ffff"/><path d="M38 207 Q34 198 40 196 Q47 196 48 207" fill="#f2ffff"/></g>
+        <g class="arm arm-r"><path class="arm-sleeve" d="M160 180 Q177 184 177 210 Q174 224 161 219 L147 193Z" fill="#07936f"/><circle cx="172" cy="219" r="14" fill="url(#metal)"/></g>
 
         <path d="M69 235 Q88 228 108 235 L106 279 L70 279Z" fill="#0b1114" stroke="#182327" stroke-width="4"/>
         <path d="M112 235 Q132 228 151 235 L150 279 L113 279Z" fill="#0b1114" stroke="#182327" stroke-width="4"/>
