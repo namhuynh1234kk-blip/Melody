@@ -4,6 +4,11 @@ const API_BASE_URL = "https://melody-ehdi.onrender.com";
 let currentPage = 1;
 let loadingSongs = false;
 
+// Phân trang danh sách bài hát chính và thư viện.
+const SONGS_PER_PAGE = 20;
+let currentSongListPage = 1;
+let currentSongListData = null;
+
 window.isMusicPlaying = false;
 
 // Lịch sử hội thoại Melody AI
@@ -2942,6 +2947,20 @@ function renderSongList(
     }
 
 
+    // Mỗi lần render danh sách mới (tìm kiếm, lọc, đổi khu vực) quay về trang 1.
+    // Khi bấm chuyển trang, giữ nguyên dữ liệu và chỉ render lát cắt hiện tại.
+    currentSongListData = songArray;
+    currentSongListPage = Math.max(
+        1,
+        Math.min(currentSongListPage, Math.ceil(songArray.length / SONGS_PER_PAGE) || 1)
+    );
+
+    const totalPages = Math.ceil(songArray.length / SONGS_PER_PAGE);
+    const startIndex = (currentSongListPage - 1) * SONGS_PER_PAGE;
+    const visibleSongs = songArray.slice(startIndex, startIndex + SONGS_PER_PAGE);
+
+    document.getElementById('song-list-pagination')?.remove();
+
     container.innerHTML = '';
 
 
@@ -2964,7 +2983,7 @@ function renderSongList(
     }
 
 
-    songArray.forEach(song => {
+    visibleSongs.forEach(song => {
 
         const realIndex =
             window.songs.findIndex(
@@ -3199,7 +3218,57 @@ function renderSongList(
         );
 
     });
+
+    // Thanh phân trang nằm ngoài grid để không ảnh hưởng bố cục thẻ bài hát.
+    if (totalPages > 1) {
+        const pagination = document.createElement('div');
+        pagination.id = 'song-list-pagination';
+        pagination.className = 'col-span-full flex flex-col sm:flex-row items-center justify-between gap-3 mt-8 mb-6';
+        pagination.innerHTML = `
+            <p class="text-sm text-zinc-400">
+                Hiển thị <strong class="text-white">${startIndex + 1}–${Math.min(startIndex + visibleSongs.length, songArray.length)}</strong>
+                / ${songArray.length} bài hát
+            </p>
+            <div class="flex items-center gap-2">
+                <button type="button"
+                    onclick="changeSongListPage(-1)"
+                    ${currentSongListPage === 1 ? 'disabled' : ''}
+                    class="px-4 py-2 rounded-xl bg-zinc-800 text-white hover:bg-emerald-600 disabled:opacity-40 disabled:cursor-not-allowed transition">
+                    <i class="fas fa-chevron-left mr-1"></i> Trước
+                </button>
+                <span class="px-3 py-2 rounded-xl bg-emerald-500/15 text-emerald-300 text-sm font-semibold">
+                    ${currentSongListPage} / ${totalPages}
+                </span>
+                <button type="button"
+                    onclick="changeSongListPage(1)"
+                    ${currentSongListPage === totalPages ? 'disabled' : ''}
+                    class="px-4 py-2 rounded-xl bg-zinc-800 text-white hover:bg-emerald-600 disabled:opacity-40 disabled:cursor-not-allowed transition">
+                    Sau <i class="fas fa-chevron-right ml-1"></i>
+                </button>
+            </div>
+        `;
+        container.insertAdjacentElement('afterend', pagination);
+    }
 }
+
+function changeSongListPage(direction) {
+    if (!Array.isArray(currentSongListData)) return;
+
+    const totalPages = Math.ceil(currentSongListData.length / SONGS_PER_PAGE);
+    const nextPage = currentSongListPage + Number(direction || 0);
+
+    if (nextPage < 1 || nextPage > totalPages) return;
+
+    currentSongListPage = nextPage;
+    renderSongList(currentSongListData);
+
+    document.getElementById('song-list')?.scrollIntoView({
+        behavior: 'smooth',
+        block: 'start'
+    });
+}
+
+window.changeSongListPage = changeSongListPage;
 
 
 // ====================== DATA ACTIONS ======================
