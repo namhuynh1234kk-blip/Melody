@@ -199,13 +199,29 @@ function initPlayerUI() {
           <i class="fas fa-music"></i>
         </button>
 
+        <button id="video-mode-btn" onclick="openMelodyVideo()" aria-label="Xem video bài hát" title="Xem video bài hát">
+          <i class="fas fa-video"></i>
+        </button>
+
 <button onclick="toggleQueuePanel()" aria-label="Hàng đợi">
           <i class="fas fa-list"></i>
         </button>
       </div>
     </div>
 
-    <div id="youtube-player" style="width:1px;height:1px;opacity:0;position:absolute;pointer-events:none;"></div>
+    <div id="melody-video-modal" class="hidden" role="dialog" aria-modal="true" aria-label="Video bài hát đang phát"
+      style="position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,.88);backdrop-filter:blur(10px);display:none;align-items:center;justify-content:center;padding:24px;">
+      <button type="button" onclick="closeMelodyVideo()" aria-label="Đóng video"
+        style="position:absolute;top:20px;right:24px;width:42px;height:42px;border-radius:50%;background:#27272a;color:white;font-size:20px;z-index:2;">
+        <i class="fas fa-xmark"></i>
+      </button>
+      <div id="melody-video-content" style="width:min(92vw,960px);">
+        <div id="melody-video-heading" style="color:white;font-size:14px;font-weight:600;margin-bottom:12px;text-align:left;">Video đang phát</div>
+        <div id="melody-video-stage" style="position:relative;width:100%;aspect-ratio:16/9;background:#000;border-radius:16px;overflow:hidden;box-shadow:0 24px 80px rgba(0,0,0,.55);">
+          <div id="youtube-player" style="width:1px;height:1px;opacity:0;position:absolute;pointer-events:none;"></div>
+        </div>
+      </div>
+    </div>
     <div id="queue-panel" class="hidden fixed bottom-[130px] right-5 w-[320px] bg-zinc-900 rounded-2xl border border-zinc-700 shadow-2xl p-4 z-[9999]">
       <div class="flex items-center justify-between mb-3">
         <div class="flex items-center gap-2 font-semibold"><i class="fas fa-list text-emerald-400"></i> Playlists</div>
@@ -286,6 +302,82 @@ function initPlayerUI() {
         updatePlayerVisibility();
     }, 100);
 }
+// ====================== YOUTUBE VIDEO POPUP ======================
+function openMelodyVideo() {
+    const song = window.songs?.[currentSongIndex];
+    const src = String(song?.src || '');
+    const isYoutube = /youtube\.com|youtu\.be/i.test(src);
+    const videoId = isYoutube ? extractYouTubeId(src) : null;
+
+    if (!videoId) {
+        alert('Bài hát hiện tại không có video YouTube để hiển thị.');
+        return;
+    }
+
+    if (!youtubePlayer || typeof youtubePlayer.setSize !== 'function') {
+        alert('Trình phát YouTube chưa sẵn sàng. Hãy phát bài hát rồi thử lại.');
+        return;
+    }
+
+    const modal = document.getElementById('melody-video-modal');
+    const host = document.getElementById('youtube-player');
+    const heading = document.getElementById('melody-video-heading');
+    if (!modal || !host) return;
+
+    if (heading) heading.textContent = (song.title || 'Video đang phát') + ' — ' + (song.artist || 'MelodyVN');
+
+    modal.classList.remove('hidden');
+    modal.style.display = 'flex';
+    document.body.classList.add('melody-video-open');
+
+    const width = Math.max(280, Math.min(Math.floor(window.innerWidth * 0.92), 960));
+    const height = Math.floor(width * 9 / 16);
+    host.style.width = width + 'px';
+    host.style.height = height + 'px';
+    host.style.opacity = '1';
+    host.style.position = 'relative';
+    host.style.pointerEvents = 'auto';
+    host.style.left = 'auto';
+    host.style.top = 'auto';
+    host.style.zIndex = '1';
+
+    try {
+        youtubePlayer.setSize(width, height);
+        // Không tạo player thứ hai: chính iframe đang phát nhạc được mở rộng thành video.
+        const activeId = youtubePlayer.getVideoData?.().video_id;
+        if (activeId && activeId !== videoId) {
+            const currentTime = Number(youtubePlayer.getCurrentTime?.()) || 0;
+            youtubePlayer.loadVideoById({ videoId, startSeconds: currentTime });
+        }
+    } catch (error) {
+        console.warn('Không thể mở video YouTube:', error);
+    }
+}
+
+function closeMelodyVideo() {
+    const modal = document.getElementById('melody-video-modal');
+    const host = document.getElementById('youtube-player');
+    if (!modal || !host) return;
+
+    modal.style.display = 'none';
+    modal.classList.add('hidden');
+    document.body.classList.remove('melody-video-open');
+
+    host.style.width = '1px';
+    host.style.height = '1px';
+    host.style.opacity = '0';
+    host.style.position = 'absolute';
+    host.style.pointerEvents = 'none';
+    host.style.left = 'auto';
+    host.style.top = 'auto';
+    host.style.zIndex = 'auto';
+
+    try { youtubePlayer?.setSize?.(1, 1); } catch (_) {}
+}
+
+window.openMelodyVideo = openMelodyVideo;
+window.closeMelodyVideo = closeMelodyVideo;
+
 // ====================== COLLAPSIBLE PLAYER ======================
 function toggleMelodyPlayer(show = true) {
     const player = document.getElementById('player');
