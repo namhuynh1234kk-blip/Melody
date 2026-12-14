@@ -430,6 +430,13 @@ async function openMelodyVideoPictureInPicture() {
             width: Math.min(520, Math.max(320, window.innerWidth - 40)),
             height: 340
         });
+        // YouTube requires a valid Referer for embedded playback (error 153).
+        // Preserve an explicit referrer policy before adopting the iframe into the PiP document.
+        const youtubeIframe = document.querySelector('#youtube-player iframe');
+        if (youtubeIframe) {
+            youtubeIframe.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
+            youtubeIframe.setAttribute('allow', 'autoplay; encrypted-media; picture-in-picture; fullscreen');
+        }
         melodyVideoPipWindow = pip;
         melodyVideoOriginalParent = panel.parentElement;
         melodyVideoOriginalNextSibling = panel.nextSibling;
@@ -893,7 +900,9 @@ function playYouTube(url, startTime = 0, isResume = false) {
                 autoplay: 1,
                 playsinline: 1,
                 enablejsapi: 1,
-                start: Math.floor(startTime) 
+                origin: window.location.origin,
+                widget_referrer: window.location.href,
+                start: Math.floor(startTime)
             },
             events: {
                 onReady: (e) => {
