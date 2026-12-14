@@ -214,8 +214,9 @@ function initPlayerUI() {
       <div id="melody-video-dragbar" style="height:46px;display:flex;align-items:center;gap:10px;padding:0 12px;background:#1b1b1f;color:#fff;cursor:move;user-select:none;touch-action:none;">
         <i class="fas fa-grip-lines" style="color:#a1a1aa"></i>
         <div id="melody-video-heading" style="min-width:0;flex:1;font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Video đang phát</div>
-        <button id="melody-video-size-btn" type="button" onclick="toggleMelodyVideoSize()" aria-label="Thu nhỏ video" title="Thu nhỏ video" style="width:32px;height:32px;border-radius:8px;color:#fff;background:#303036;flex:none;"><i class="fas fa-down-left-and-up-right-to-center"></i></button>
-        <button type="button" onclick="closeMelodyVideo()" aria-label="Đóng video" title="Đóng video" style="width:32px;height:32px;border-radius:8px;color:#fff;background:#303036;flex:none;"><i class="fas fa-xmark"></i></button>
+        <button id="melody-video-pip-btn" type="button" aria-label="Luôn nổi trên tab khác" title="Mở cửa sổ video luôn nổi" style="height:32px;padding:0 10px;border-radius:8px;color:#fff;background:#303036;white-space:nowrap;flex:none;font-size:12px;"><i class="fas fa-external-link-alt"></i> Luôn nổi</button>
+        <button id="melody-video-size-btn" type="button" aria-label="Thu nhỏ video" title="Thu nhỏ video" style="width:32px;height:32px;border-radius:8px;color:#fff;background:#303036;flex:none;"><i class="fas fa-down-left-and-up-right-to-center"></i></button>
+        <button id="melody-video-close-btn" type="button" aria-label="Đóng video" title="Đóng video" style="width:32px;height:32px;border-radius:8px;color:#fff;background:#303036;flex:none;"><i class="fas fa-xmark"></i></button>
       </div>
       <div id="melody-video-stage" style="position:relative;width:100%;aspect-ratio:16/9;background:#000;overflow:hidden;">
         <div id="youtube-player" style="width:1px;height:1px;opacity:0;position:absolute;pointer-events:none;"></div>
@@ -334,6 +335,10 @@ function initMelodyVideoWindow() {
     if (!panel || panel.dataset.initialized === 'true') return;
     panel.dataset.initialized = 'true';
 
+    document.getElementById('melody-video-pip-btn')?.addEventListener('click', openMelodyVideoPictureInPicture);
+    document.getElementById('melody-video-size-btn')?.addEventListener('click', toggleMelodyVideoSize);
+    document.getElementById('melody-video-close-btn')?.addEventListener('click', closeMelodyVideo);
+
     dragbar?.addEventListener('pointerdown', (event) => {
         if (event.target.closest('button')) return;
         const rect = panel.getBoundingClientRect();
@@ -409,6 +414,75 @@ function openMelodyVideo() {
     }
 }
 
+let melodyVideoPipWindow = null;
+let melodyVideoOriginalParent = null;
+let melodyVideoOriginalNextSibling = null;
+
+async function openMelodyVideoPictureInPicture() {
+    const panel = document.getElementById('melody-video-modal');
+    if (!panel) return;
+    if (!('documentPictureInPicture' in window)) {
+        alert('Trình duyệt này chưa hỗ trợ cửa sổ video luôn nổi. Hãy cập nhật Microsoft Edge hoặc Google Chrome.');
+        return;
+    }
+    try {
+        const pip = await window.documentPictureInPicture.requestWindow({
+            width: Math.min(520, Math.max(320, window.innerWidth - 40)),
+            height: 340
+        });
+        melodyVideoPipWindow = pip;
+        melodyVideoOriginalParent = panel.parentElement;
+        melodyVideoOriginalNextSibling = panel.nextSibling;
+
+        const style = pip.document.createElement('style');
+        style.textContent = `
+          html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#111113;color:#fff;font-family:Arial,sans-serif}
+          #melody-video-modal{position:static!important;inset:auto!important;width:100%!important;height:100%!important;max-width:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;display:flex!important;flex-direction:column}
+          #melody-video-dragbar{flex:none;cursor:default!important}
+          #melody-video-stage{flex:1;min-height:0;aspect-ratio:auto!important}
+          #youtube-player{width:100%!important;height:100%!important}
+          #youtube-player iframe{width:100%!important;height:100%!important}
+        `;
+        pip.document.head.appendChild(style);
+        pip.document.body.appendChild(panel);
+        panel.style.display = 'flex';
+        panel.style.width = '100%';
+        panel.style.height = '100%';
+        const host = pip.document.getElementById('youtube-player');
+        host.style.width = '100%';
+        host.style.height = '100%';
+        host.style.opacity = '1';
+        host.style.position = 'relative';
+        host.style.pointerEvents = 'auto';
+        try { youtubePlayer?.setSize?.(pip.innerWidth, pip.innerHeight - 46); } catch (_) {}
+
+        pip.addEventListener('pagehide', () => {
+            if (melodyVideoOriginalParent) {
+                if (melodyVideoOriginalNextSibling && melodyVideoOriginalNextSibling.parentNode === melodyVideoOriginalParent) {
+                    melodyVideoOriginalParent.insertBefore(panel, melodyVideoOriginalNextSibling);
+                } else {
+                    melodyVideoOriginalParent.appendChild(panel);
+                }
+            } else {
+                document.body.appendChild(panel);
+            }
+            panel.style.display = 'none';
+            panel.style.position = 'fixed';
+            panel.style.width = 'min(560px,calc(100vw - 28px))';
+            panel.style.height = 'auto';
+            panel.style.right = '24px';
+            panel.style.bottom = '112px';
+            panel.style.left = 'auto';
+            panel.style.top = 'auto';
+            melodyVideoPipWindow = null;
+            closeMelodyVideo();
+        }, { once: true });
+    } catch (error) {
+        console.warn('Không thể mở cửa sổ video luôn nổi:', error);
+        alert('Không mở được cửa sổ video nổi. Hãy cho phép cửa sổ bật lên và thử lại.');
+    }
+}
+
 function toggleMelodyVideoSize() {
     const panel = document.getElementById('melody-video-modal');
     const button = document.getElementById('melody-video-size-btn');
@@ -430,6 +504,11 @@ function closeMelodyVideo() {
     const panel = document.getElementById('melody-video-modal');
     const host = document.getElementById('youtube-player');
     if (!panel || !host) return;
+    if (melodyVideoPipWindow && !melodyVideoPipWindow.closed) {
+        const pip = melodyVideoPipWindow;
+        melodyVideoPipWindow = null;
+        pip.close();
+    }
     panel.style.display = 'none';
     // Chỉ đóng phần hình; không pause nhạc và không đổi bài đang phát.
     host.style.width = '1px';
@@ -445,6 +524,7 @@ function closeMelodyVideo() {
 window.openMelodyVideo = openMelodyVideo;
 window.closeMelodyVideo = closeMelodyVideo;
 window.toggleMelodyVideoSize = toggleMelodyVideoSize;
+window.openMelodyVideoPictureInPicture = openMelodyVideoPictureInPicture;
 
 // ====================== COLLAPSIBLE PLAYER ======================
 function toggleMelodyPlayer(show = true) {
