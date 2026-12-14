@@ -209,17 +209,16 @@ function initPlayerUI() {
       </div>
     </div>
 
-    <div id="melody-video-modal" class="hidden" role="dialog" aria-modal="true" aria-label="Video bài hát đang phát"
-      style="position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,.88);backdrop-filter:blur(10px);display:none;align-items:center;justify-content:center;padding:24px;">
-      <button type="button" onclick="closeMelodyVideo()" aria-label="Đóng video"
-        style="position:absolute;top:20px;right:24px;width:42px;height:42px;border-radius:50%;background:#27272a;color:white;font-size:20px;z-index:2;">
-        <i class="fas fa-xmark"></i>
-      </button>
-      <div id="melody-video-content" style="width:min(92vw,960px);">
-        <div id="melody-video-heading" style="color:white;font-size:14px;font-weight:600;margin-bottom:12px;text-align:left;">Video đang phát</div>
-        <div id="melody-video-stage" style="position:relative;width:100%;aspect-ratio:16/9;background:#000;border-radius:16px;overflow:hidden;box-shadow:0 24px 80px rgba(0,0,0,.55);">
-          <div id="youtube-player" style="width:1px;height:1px;opacity:0;position:absolute;pointer-events:none;"></div>
-        </div>
+    <div id="melody-video-modal" role="dialog" aria-label="Video bài hát đang phát"
+      style="display:none;position:fixed;right:24px;bottom:112px;width:min(560px,calc(100vw - 28px));z-index:10050;background:#111113;border:1px solid rgba(255,255,255,.14);border-radius:16px;box-shadow:0 18px 60px rgba(0,0,0,.55);overflow:hidden;">
+      <div id="melody-video-dragbar" style="height:46px;display:flex;align-items:center;gap:10px;padding:0 12px;background:#1b1b1f;color:#fff;cursor:move;user-select:none;touch-action:none;">
+        <i class="fas fa-grip-lines" style="color:#a1a1aa"></i>
+        <div id="melody-video-heading" style="min-width:0;flex:1;font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Video đang phát</div>
+        <button id="melody-video-size-btn" type="button" onclick="toggleMelodyVideoSize()" aria-label="Thu nhỏ video" title="Thu nhỏ video" style="width:32px;height:32px;border-radius:8px;color:#fff;background:#303036;flex:none;"><i class="fas fa-down-left-and-up-right-to-center"></i></button>
+        <button type="button" onclick="closeMelodyVideo()" aria-label="Đóng video" title="Đóng video" style="width:32px;height:32px;border-radius:8px;color:#fff;background:#303036;flex:none;"><i class="fas fa-xmark"></i></button>
+      </div>
+      <div id="melody-video-stage" style="position:relative;width:100%;aspect-ratio:16/9;background:#000;overflow:hidden;">
+        <div id="youtube-player" style="width:1px;height:1px;opacity:0;position:absolute;pointer-events:none;"></div>
       </div>
     </div>
     <div id="queue-panel" class="hidden fixed bottom-[130px] right-5 w-[320px] bg-zinc-900 rounded-2xl border border-zinc-700 shadow-2xl p-4 z-[9999]">
@@ -249,6 +248,10 @@ function initPlayerUI() {
 
 
     document.getElementById('player').innerHTML = playerHTML;
+
+    const videoWindow = document.getElementById('melody-video-modal');
+    if (videoWindow && videoWindow.parentElement !== document.body) document.body.appendChild(videoWindow);
+    initMelodyVideoWindow();
 
     // Popup 'Tiếp theo' phải nằm ngoài #player vì backdrop-filter của player
     // tạo containing block và làm sai vị trí fixed trên desktop/mobile.
@@ -302,36 +305,19 @@ function initPlayerUI() {
         updatePlayerVisibility();
     }, 100);
 }
-// ====================== YOUTUBE VIDEO POPUP ======================
-function openMelodyVideo() {
-    const song = window.songs?.[currentSongIndex];
-    const src = String(song?.src || '');
-    const isYoutube = /youtube\.com|youtu\.be/i.test(src);
-    const videoId = isYoutube ? extractYouTubeId(src) : null;
+// ====================== FLOATING YOUTUBE VIDEO WINDOW ======================
+let melodyVideoDragging = false;
+let melodyVideoDragOffsetX = 0;
+let melodyVideoDragOffsetY = 0;
+let melodyVideoCompact = false;
 
-    if (!videoId) {
-        alert('Bài hát hiện tại không có video YouTube để hiển thị.');
-        return;
-    }
-
-    if (!youtubePlayer || typeof youtubePlayer.setSize !== 'function') {
-        alert('Trình phát YouTube chưa sẵn sàng. Hãy phát bài hát rồi thử lại.');
-        return;
-    }
-
-    const modal = document.getElementById('melody-video-modal');
+function resizeMelodyVideoWindow() {
+    const panel = document.getElementById('melody-video-modal');
     const host = document.getElementById('youtube-player');
-    const heading = document.getElementById('melody-video-heading');
-    if (!modal || !host) return;
-
-    if (heading) heading.textContent = (song.title || 'Video đang phát') + ' — ' + (song.artist || 'MelodyVN');
-
-    modal.classList.remove('hidden');
-    modal.style.display = 'flex';
-    document.body.classList.add('melody-video-open');
-
-    const width = Math.max(280, Math.min(Math.floor(window.innerWidth * 0.92), 960));
-    const height = Math.floor(width * 9 / 16);
+    if (!panel || panel.style.display === 'none' || !host) return;
+    const width = Math.max(260, Math.min(melodyVideoCompact ? 320 : 560, window.innerWidth - 28));
+    const height = Math.round(width * 9 / 16);
+    panel.style.width = width + 'px';
     host.style.width = width + 'px';
     host.style.height = height + 'px';
     host.style.opacity = '1';
@@ -339,11 +325,80 @@ function openMelodyVideo() {
     host.style.pointerEvents = 'auto';
     host.style.left = 'auto';
     host.style.top = 'auto';
-    host.style.zIndex = '1';
+    try { youtubePlayer?.setSize?.(width, height); } catch (_) {}
+}
 
+function initMelodyVideoWindow() {
+    const panel = document.getElementById('melody-video-modal');
+    const dragbar = document.getElementById('melody-video-dragbar');
+    if (!panel || panel.dataset.initialized === 'true') return;
+    panel.dataset.initialized = 'true';
+
+    dragbar?.addEventListener('pointerdown', (event) => {
+        if (event.target.closest('button')) return;
+        const rect = panel.getBoundingClientRect();
+        melodyVideoDragging = true;
+        melodyVideoDragOffsetX = event.clientX - rect.left;
+        melodyVideoDragOffsetY = event.clientY - rect.top;
+        dragbar.setPointerCapture?.(event.pointerId);
+    });
+    dragbar?.addEventListener('pointermove', (event) => {
+        if (!melodyVideoDragging) return;
+        const left = Math.max(0, Math.min(window.innerWidth - panel.offsetWidth, event.clientX - melodyVideoDragOffsetX));
+        const top = Math.max(0, Math.min(window.innerHeight - panel.offsetHeight, event.clientY - melodyVideoDragOffsetY));
+        panel.style.left = left + 'px';
+        panel.style.top = top + 'px';
+        panel.style.right = 'auto';
+        panel.style.bottom = 'auto';
+    });
+    const stopDragging = () => { melodyVideoDragging = false; };
+    dragbar?.addEventListener('pointerup', stopDragging);
+    dragbar?.addEventListener('pointercancel', stopDragging);
+
+    window.addEventListener('resize', () => {
+        if (panel.style.display === 'none') return;
+        resizeMelodyVideoWindow();
+        const rect = panel.getBoundingClientRect();
+        if (rect.right > window.innerWidth) panel.style.left = Math.max(0, window.innerWidth - panel.offsetWidth) + 'px';
+        if (rect.bottom > window.innerHeight) panel.style.top = Math.max(0, window.innerHeight - panel.offsetHeight) + 'px';
+    });
+    document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && panel.style.display !== 'none') closeMelodyVideo();
+    });
+}
+
+function updateMelodyVideoHeading(song) {
+    const heading = document.getElementById('melody-video-heading');
+    if (heading && song) heading.textContent = (song.title || 'Video đang phát') + ' — ' + (song.artist || 'MelodyVN');
+}
+
+function openMelodyVideo() {
+    const song = window.songs?.[currentSongIndex];
+    const src = String(song?.src || '');
+    const videoId = /youtube\.com|youtu\.be/i.test(src) ? extractYouTubeId(src) : null;
+    if (!videoId) return alert('Bài hát hiện tại không có video YouTube để hiển thị.');
+    if (!youtubePlayer || typeof youtubePlayer.setSize !== 'function') {
+        return alert('Trình phát YouTube chưa sẵn sàng. Hãy đợi nhạc phát ổn định rồi thử lại.');
+    }
+
+    const panel = document.getElementById('melody-video-modal');
+    if (!panel) return;
+    initMelodyVideoWindow();
+    updateMelodyVideoHeading(song);
+    panel.style.display = 'block';
+    panel.style.left = 'auto';
+    panel.style.top = 'auto';
+    panel.style.right = '24px';
+    panel.style.bottom = '112px';
+    melodyVideoCompact = false;
+    const sizeButton = document.getElementById('melody-video-size-btn');
+    if (sizeButton) {
+        sizeButton.title = 'Thu nhỏ video';
+        sizeButton.setAttribute('aria-label', 'Thu nhỏ video');
+        sizeButton.innerHTML = '<i class="fas fa-down-left-and-up-right-to-center"></i>';
+    }
+    resizeMelodyVideoWindow();
     try {
-        youtubePlayer.setSize(width, height);
-        // Không tạo player thứ hai: chính iframe đang phát nhạc được mở rộng thành video.
         const activeId = youtubePlayer.getVideoData?.().video_id;
         if (activeId && activeId !== videoId) {
             const currentTime = Number(youtubePlayer.getCurrentTime?.()) || 0;
@@ -354,15 +409,29 @@ function openMelodyVideo() {
     }
 }
 
+function toggleMelodyVideoSize() {
+    const panel = document.getElementById('melody-video-modal');
+    const button = document.getElementById('melody-video-size-btn');
+    if (!panel || panel.style.display === 'none') return;
+    melodyVideoCompact = !melodyVideoCompact;
+    if (button) {
+        button.title = melodyVideoCompact ? 'Phóng to video' : 'Thu nhỏ video';
+        button.setAttribute('aria-label', button.title);
+        button.innerHTML = melodyVideoCompact
+            ? '<i class="fas fa-up-right-and-down-left-from-center"></i>'
+            : '<i class="fas fa-down-left-and-up-right-to-center"></i>';
+    }
+    resizeMelodyVideoWindow();
+    const rect = panel.getBoundingClientRect();
+    if (rect.right > window.innerWidth) panel.style.left = Math.max(0, window.innerWidth - panel.offsetWidth) + 'px';
+}
+
 function closeMelodyVideo() {
-    const modal = document.getElementById('melody-video-modal');
+    const panel = document.getElementById('melody-video-modal');
     const host = document.getElementById('youtube-player');
-    if (!modal || !host) return;
-
-    modal.style.display = 'none';
-    modal.classList.add('hidden');
-    document.body.classList.remove('melody-video-open');
-
+    if (!panel || !host) return;
+    panel.style.display = 'none';
+    // Chỉ đóng phần hình; không pause nhạc và không đổi bài đang phát.
     host.style.width = '1px';
     host.style.height = '1px';
     host.style.opacity = '0';
@@ -370,13 +439,12 @@ function closeMelodyVideo() {
     host.style.pointerEvents = 'none';
     host.style.left = 'auto';
     host.style.top = 'auto';
-    host.style.zIndex = 'auto';
-
     try { youtubePlayer?.setSize?.(1, 1); } catch (_) {}
 }
 
 window.openMelodyVideo = openMelodyVideo;
 window.closeMelodyVideo = closeMelodyVideo;
+window.toggleMelodyVideoSize = toggleMelodyVideoSize;
 
 // ====================== COLLAPSIBLE PLAYER ======================
 function toggleMelodyPlayer(show = true) {
@@ -666,6 +734,7 @@ function playSong(index, startTime = 0, isResume = false) {
     if (nowCover) nowCover.src = song.cover;
     document.getElementById('now-title').textContent = song.title;
     document.getElementById('now-artist').textContent = song.artist;
+    updateMelodyVideoHeading(song);
     const lyricsTitle = document.getElementById('melody-lyrics-title');
     const lyricsArtist = document.getElementById('melody-lyrics-artist');
     if (lyricsTitle) lyricsTitle.textContent = song.title || 'Lời bài hát';
@@ -682,6 +751,7 @@ function playSong(index, startTime = 0, isResume = false) {
 }
 
 async function playMP3(src, startTime = 0, isResume = false) {
+    if (document.getElementById('melody-video-modal')?.style.display !== 'none') closeMelodyVideo();
     clearInterval(window.youtubeProgressInterval);
 
     try {
