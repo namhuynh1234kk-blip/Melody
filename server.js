@@ -51,10 +51,18 @@ app.use(express.static(path.join(__dirname)));
 // ================= MYSQL =================
 const db = mysql.createConnection({
   host: process.env.DB_HOST,
-  port: process.env.DB_PORT,
+  port: Number(process.env.DB_PORT),
   user: process.env.DB_USER,
   password: process.env.DB_PASSWORD,
-  database: process.env.DB_NAME
+  database: process.env.DB_NAME,
+  // Raffuser Cloud yêu cầu kết nối TLS. Nếu nhà cung cấp cấp CA riêng,
+  // đặt DB_SSL_CA trên Render (nội dung PEM, giữ nguyên xuống dòng).
+  ssl: {
+    ca: process.env.DB_SSL_CA
+      ? process.env.DB_SSL_CA.replace(/\\n/g, '\n')
+      : undefined,
+    rejectUnauthorized: true
+  }
 });
 
 db.connect(err => {
