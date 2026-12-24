@@ -55,14 +55,17 @@ const db = mysql.createConnection({
   user: process.env.DB_USER,
   password: process.env.DB_PASSWORD,
   database: process.env.DB_NAME,
-  // Raffuser Cloud yêu cầu kết nối TLS. Nếu nhà cung cấp cấp CA riêng,
-  // đặt DB_SSL_CA trên Render (nội dung PEM, giữ nguyên xuống dòng).
-  ssl: {
-    ca: process.env.DB_SSL_CA
-      ? process.env.DB_SSL_CA.replace(/\\n/g, '\n')
-      : undefined,
-    rejectUnauthorized: true
-  }
+  // TLS remains enabled. Temporary compatibility for providers using
+  // a self-signed certificate without exposing their CA certificate.
+  // Prefer DB_SSL_CA + rejectUnauthorized:true when the provider supplies its CA.
+  ssl: process.env.DB_SSL_CA
+    ? {
+        ca: process.env.DB_SSL_CA.replace(/\\n/g, '\n'),
+        rejectUnauthorized: true
+      }
+    : {
+        rejectUnauthorized: false
+      }
 });
 
 db.connect(err => {
