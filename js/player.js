@@ -248,8 +248,6 @@ function initPlayerUI() {
 
 
     document.getElementById('player').innerHTML = playerHTML;
-    // Khởi tạo YouTube iframe sẵn trước khi người dùng bấm bài đầu tiên.
-    initializeMelodyYouTubePlayer();
 
     const videoWindow = document.getElementById('melody-video-modal');
     if (videoWindow && videoWindow.parentElement !== document.body) document.body.appendChild(videoWindow);
@@ -293,46 +291,11 @@ function initPlayerUI() {
         });
 
         const volumeControl = document.getElementById('volume-control');
-
-        // Đồng bộ âm lượng cho cả MP3 và YouTube từ một đầu vào duy nhất.
-        const applyVolumeControl = () => {
-            const percent = Math.max(0, Math.min(100, Number(volumeControl.value) || 0));
-            volumeControl.value = String(percent);
-            const v = percent / 100;
-            if (audio) {
-                audio.volume = v;
-                audio.muted = percent <= 0;
-            }
-            if (youtubePlayer?.setVolume) {
-                if (percent <= 0) youtubePlayer.mute?.();
-                else {
-                    youtubePlayer.unMute?.();
-                    youtubePlayer.setVolume(percent);
-                }
-            }
-        };
-
-        volumeControl.addEventListener('input', applyVolumeControl);
-        volumeControl.addEventListener('change', applyVolumeControl);
-
-        // Safari iOS đôi khi không kéo range input ổn định trong player cố định.
-        // Tự tính giá trị theo tọa độ ngón tay để kéo/chạm luôn phản hồi.
-        const updateVolumeFromTouch = (event) => {
-            if (event.cancelable) event.preventDefault();
-            const touch = event.touches?.[0] || event.changedTouches?.[0];
-            if (!touch) return;
-
-            const rect = volumeControl.getBoundingClientRect();
-            if (!rect.width) return;
-
-            const ratio = Math.max(0, Math.min(1, (touch.clientX - rect.left) / rect.width));
-            volumeControl.value = String(Math.round(ratio * 100));
-            volumeControl.dispatchEvent(new Event('input', { bubbles: true }));
-        };
-
-        volumeControl.addEventListener('touchstart', updateVolumeFromTouch, { passive: false });
-        volumeControl.addEventListener('touchmove', updateVolumeFromTouch, { passive: false });
-        volumeControl.addEventListener('touchend', updateVolumeFromTouch, { passive: false });
+        volumeControl.addEventListener('input', () => {
+            const v = volumeControl.value / 100;
+            if (audio) audio.volume = v;
+            if (youtubePlayer?.setVolume) youtubePlayer.setVolume(volumeControl.value);
+        });
 
         const speedControl = document.getElementById('speed-control');
         speedControl.addEventListener('change', () => {
@@ -419,11 +382,7 @@ function openMelodyVideo() {
     }
 
     const panel = document.getElementById('melody-video-modal');
-    const host = document.getElementById('youtube-player');
-    const stage = document.getElementById('melody-video-stage');
-    if (!panel || !host || !stage) return;
-    // Chuyển iframe từ vùng phát âm thanh ẩn sang cửa sổ video khi người dùng mở.
-    stage.appendChild(host);
+    if (!panel) return;
     initMelodyVideoWindow();
     updateMelodyVideoHeading(song);
     panel.style.display = 'block';
@@ -472,19 +431,15 @@ function closeMelodyVideo() {
     const host = document.getElementById('youtube-player');
     if (!panel || !host) return;
     panel.style.display = 'none';
-    // Đưa iframe ra khỏi modal đã ẩn nhưng vẫn giữ player đủ kích thước để
-    // Safari iOS tiếp tục phát âm thanh, không cần bấm nút Play lần nữa.
-    document.body.appendChild(host);
-    Object.assign(host.style, {
-        width: '200px',
-        height: '200px',
-        opacity: '0.01',
-        position: 'fixed',
-        pointerEvents: 'none',
-        left: '-10000px',
-        top: '0'
-    });
-    try { youtubePlayer?.setSize?.(200, 200); } catch (_) {}
+    // Chỉ đóng phần hình; không pause nhạc và không đổi bài đang phát.
+    host.style.width = '1px';
+    host.style.height = '1px';
+    host.style.opacity = '0';
+    host.style.position = 'absolute';
+    host.style.pointerEvents = 'none';
+    host.style.left = 'auto';
+    host.style.top = 'auto';
+    try { youtubePlayer?.setSize?.(1, 1); } catch (_) {}
 }
 
 window.openMelodyVideo = openMelodyVideo;
@@ -763,91 +718,6 @@ function toggleMelodyLyrics(force = null) {
 
 window.toggleMelodyLyrics = toggleMelodyLyrics;
 
-// Chuẩn bị YouTube player khi giao diện được dựng xong. Nếu đợi tới lần bấm đầu
-// mới tạo iframe, Safari iOS có thể mất user-gesture và chặn lần phát đầu tiên.
-let melodyYouTubeReady = false;
-let melodyYouTubePendingPlay = null;
-let melodyYouTubeInitStarted = false;
-
-function initializeMelodyYouTubePlayer() {
-    if (melodyYouTubeInitStarted) return;
-    melodyYouTubeInitStarted = true;
-
-    const waitForApi = setInterval(() => {
-        // iOS/Safari có thể tải YouTube IFrame API chậm; tiếp tục chờ thay vì
-        // dừng sau 10 giây rồi để player mắc kẹt ở trạng thái chưa sẵn sàng.
-        const youtubeHost = document.getElementById('youtube-player');
-        if (!youtubeHost) return;
-        if (!window.YT || typeof YT.Player !== 'function') return;
-
-        clearInterval(waitForApi);
-        try {
-            // Khởi tạo player ngay tại body, không tạo trong modal display:none
-            // rồi di chuyển iframe sau onReady. Việc đổi parent của iframe đã
-            // khởi tạo có thể làm lệnh phát/event không ổn định trên Safari iOS.
-            if (youtubeHost.parentElement !== document.body) {
-                document.body.appendChild(youtubeHost);
-            }
-            Object.assign(youtubeHost.style, {
-                width: '200px',
-                height: '200px',
-                position: 'fixed',
-                left: '-10000px',
-                top: '0',
-                opacity: '0.01',
-                pointerEvents: 'none'
-            });
-
-            youtubePlayer = new YT.Player('youtube-player', {
-                height: '1',
-                width: '1',
-                host: 'https://www.youtube.com',
-                playerVars: { playsinline: 1, enablejsapi: 1, controls: 0 },
-                events: {
-                    onReady: (event) => {
-                        melodyYouTubeReady = true;
-                        window.__melodyYoutubePlayer = event.target;
-
-                        // Giữ iframe ở đúng parent từ lúc khởi tạo; chỉ cập nhật
-                        // kích thước, không di chuyển iframe sau khi YT.Player sẵn sàng.
-                        try { event.target.setSize(200, 200); } catch (_) {}
-
-                        const pending = melodyYouTubePendingPlay;
-                        melodyYouTubePendingPlay = null;
-                        if (pending) playYouTube(pending.url, pending.startTime, pending.isResume);
-                    },
-                    onError: (event) => {
-                        isPlaying = false;
-                        window.melodyAIPlaybackChanged?.(false);
-                        const btn = document.getElementById('play-btn');
-                        if (btn) btn.innerHTML = '<i class="fas fa-play"></i>';
-                        document.getElementById('now-cover')?.classList.add('paused');
-                        console.warn('YouTube player error:', event.data);
-                    },
-                    onStateChange: async (event) => {
-                        if (event.data === YT.PlayerState.PLAYING) {
-                            isPlaying = true;
-                            window.melodyAIPlaybackChanged?.(true);
-                            trackMelodyPlay(window.songs[currentSongIndex]);
-                            const btn = document.getElementById('play-btn');
-                            if (btn) btn.innerHTML = '<i class="fas fa-pause"></i>';
-                            document.getElementById('now-cover')?.classList.remove('paused');
-                        } else if (event.data === YT.PlayerState.PAUSED) {
-                            updateListeningHistoryProgress(false, true);
-                        } else if (event.data === YT.PlayerState.ENDED) {
-                            await updateListeningHistoryProgress(true, true);
-                            handleSongEnded();
-                        }
-                    }
-                }
-            });
-        } catch (error) {
-            melodyYouTubeInitStarted = false;
-            console.warn('Không thể khởi tạo YouTube player sớm:', error);
-        }
-    }, 250);
-}
-
 // ====================== PLAY SONG ======================
 function playSong(index, startTime = 0, isResume = false) {
     const song = window.songs[index];
@@ -891,33 +761,21 @@ async function playMP3(src, startTime = 0, isResume = false) {
     } catch (e) { console.log(e); }
 
     try {
-        if (!audio) return;
-
-        const isNewSource = !isResume || audio.src !== new URL(src, document.baseURI).href;
-        if (isNewSource) {
-            if (!audio.paused) audio.pause();
+        if (!isResume || audio.src !== src) {
+            if (audio && !audio.paused) {
+                audio.pause();
+            }
             audio.src = src;
             audio.load();
+            audio.currentTime = startTime;
+        } else {
+            if (Math.abs(audio.currentTime - startTime) > 2) {
+                audio.currentTime = startTime;
+            }
         }
 
         const speed = parseFloat(document.getElementById('speed-control')?.value) || 1;
         audio.playbackRate = speed;
-
-        // Không gán currentTime=0 khi metadata chưa tải: Safari iOS có thể
-        // ném InvalidStateError và làm lần bấm phát đầu tiên bị mất.
-        if (Number(startTime) > 0) {
-            const seekWhenReady = () => {
-                try {
-                    if (audio && Number.isFinite(audio.duration)) {
-                        audio.currentTime = Math.min(Number(startTime), audio.duration || Number(startTime));
-                    }
-                } catch (seekError) {
-                    console.warn('Không thể tua tới vị trí yêu cầu:', seekError);
-                }
-            };
-            if (audio.readyState >= HTMLMediaElement.HAVE_METADATA) seekWhenReady();
-            else audio.addEventListener('loadedmetadata', seekWhenReady, { once: true });
-        }
 
         await audio.play();
         isPlaying = true;
@@ -938,66 +796,81 @@ async function playMP3(src, startTime = 0, isResume = false) {
 function playYouTube(url, startTime = 0, isResume = false) {
     window.__melodyYoutubePlayer = youtubePlayer;
     if (audio) audio.pause();
-
     const videoId = extractYouTubeId(url);
-    if (!videoId) {
-        alert("Link YouTube không hợp lệ");
-        return;
-    }
+    if (!videoId) return alert("Link YouTube không hợp lệ");
 
     clearInterval(window.youtubeProgressInterval);
 
     const speed = parseFloat(document.getElementById('speed-control')?.value) || 1;
 
-    // Player phải sẵn sàng trước khi đổi bài. Nếu API chưa tải xong, giữ bài
-    // được chọn; trạng thái giao diện chỉ đổi khi YouTube xác nhận PLAYING.
-    if (!youtubePlayer || !melodyYouTubeReady) {
-        melodyYouTubePendingPlay = { url, startTime, isResume };
-        initializeMelodyYouTubePlayer();
-        return;
-    }
-
-    let currentVideoId = null;
-    try {
-        currentVideoId = youtubePlayer.getVideoData?.().video_id || null;
-    } catch (_) {}
-
-    const sameVideo = currentVideoId && currentVideoId === videoId;
-
-    isPlaying = false;
-    window.melodyAIPlaybackChanged?.(false);
-    const playBtn = document.getElementById('play-btn');
-    if (playBtn) playBtn.innerHTML = '<i class="fas fa-play"></i>';
-    document.getElementById('now-cover')?.classList.add('paused');
-    document.getElementById('next-popup-cover')?.classList.add('paused');
-
-    try {
-        if (isResume && sameVideo) {
-            // Gọi playVideo trực tiếp trong thao tác người dùng để Safari iOS
-            // không làm mất user activation; chỉ seek khi thực sự cần.
-            youtubePlayer.playVideo();
-            if (Math.abs((Number(youtubePlayer.getCurrentTime?.()) || 0) - startTime) > 0.35) {
-                youtubePlayer.seekTo(Math.max(0, Number(startTime) || 0), true);
+    if (!youtubePlayer) {
+        youtubePlayer = new YT.Player('youtube-player', {
+            height: '1',
+            width: '1',
+            videoId: videoId,
+            host: 'https://www.youtube.com',
+            playerVars: {
+                autoplay: 1,
+                playsinline: 1,
+                enablejsapi: 1,
+                start: Math.floor(startTime) 
+            },
+            events: {
+                onReady: (e) => {
+                    e.target.setPlaybackRate(speed);
+                    e.target.playVideo();
+                    if (startTime > 0) e.target.seekTo(startTime, true);
+                },
+                onStateChange: async (e) => {
+                    if (e.data === YT.PlayerState.PLAYING) {
+                        isPlaying = true;
+                        trackMelodyPlay(window.songs[currentSongIndex]);
+                    } else if (e.data === YT.PlayerState.PAUSED) {
+                        updateListeningHistoryProgress(false, true);
+                    } else if (e.data === YT.PlayerState.ENDED) {
+                        await updateListeningHistoryProgress(true, true);
+                        handleSongEnded();
+                    }
+                }
             }
-            youtubePlayer.setPlaybackRate(speed);
+        });
+    } else {
+        let currentVideoId = null;
+        try { currentVideoId = youtubePlayer.getVideoData?.().video_id || null; } catch (_) {}
+
+        const sameVideo = currentVideoId && currentVideoId === videoId;
+
+        if (isResume && sameVideo) {
+            youtubePlayer.playVideo();
+            setTimeout(() => {
+                try {
+                    youtubePlayer.setPlaybackRate(speed);
+                    const curr = youtubePlayer.getCurrentTime();
+                    if (Math.abs(curr - startTime) > 0.35) {
+                        youtubePlayer.seekTo(startTime, true);
+                    }
+                } catch (e) {}
+            }, 100);
         } else {
-            // loadVideoById tự bắt đầu phát. Gọi playVideo thêm lần nữa sau 150ms
-            // có thể ngắt nhịp buffer đầu tiên trên Safari.
             youtubePlayer.loadVideoById({
-                videoId,
+                videoId: videoId,
                 startSeconds: Math.max(0, Number(startTime) || 0)
             });
             setTimeout(() => {
                 try {
-                    if (youtubePlayer && youtubePlayer.getPlayerState?.() !== YT.PlayerState.UNSTARTED) {
-                        youtubePlayer.setPlaybackRate(speed);
-                    }
-                } catch (_) {}
-            }, 300);
+                    youtubePlayer.setPlaybackRate(speed);
+                    youtubePlayer.seekTo(Math.max(0, Number(startTime) || 0), true);
+                    youtubePlayer.playVideo();
+                } catch(e){}
+            }, 150);
         }
-    } catch (error) {
-        console.warn('Không thể bắt đầu phát YouTube:', error);
     }
+
+    isPlaying = true;
+        window.melodyAIPlaybackChanged?.(true);
+    document.getElementById('play-btn').innerHTML = `<i class="fas fa-pause"></i>`;
+    document.getElementById('now-cover')?.classList.remove('paused');
+    document.getElementById('next-popup-cover')?.classList.remove('paused');
 
     window.youtubeProgressInterval = setInterval(updateProgress, 500);
 }
