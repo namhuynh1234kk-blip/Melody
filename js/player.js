@@ -859,21 +859,33 @@ async function playMP3(src, startTime = 0, isResume = false) {
     } catch (e) { console.log(e); }
 
     try {
-        if (!isResume || audio.src !== src) {
-            if (audio && !audio.paused) {
-                audio.pause();
-            }
+        if (!audio) return;
+
+        const isNewSource = !isResume || audio.src !== new URL(src, document.baseURI).href;
+        if (isNewSource) {
+            if (!audio.paused) audio.pause();
             audio.src = src;
             audio.load();
-            audio.currentTime = startTime;
-        } else {
-            if (Math.abs(audio.currentTime - startTime) > 2) {
-                audio.currentTime = startTime;
-            }
         }
 
         const speed = parseFloat(document.getElementById('speed-control')?.value) || 1;
         audio.playbackRate = speed;
+
+        // Không gán currentTime=0 khi metadata chưa tải: Safari iOS có thể
+        // ném InvalidStateError và làm lần bấm phát đầu tiên bị mất.
+        if (Number(startTime) > 0) {
+            const seekWhenReady = () => {
+                try {
+                    if (audio && Number.isFinite(audio.duration)) {
+                        audio.currentTime = Math.min(Number(startTime), audio.duration || Number(startTime));
+                    }
+                } catch (seekError) {
+                    console.warn('Không thể tua tới vị trí yêu cầu:', seekError);
+                }
+            };
+            if (audio.readyState >= HTMLMediaElement.HAVE_METADATA) seekWhenReady();
+            else audio.addEventListener('loadedmetadata', seekWhenReady, { once: true });
+        }
 
         await audio.play();
         isPlaying = true;
@@ -902,8 +914,9 @@ function playYouTube(url, startTime = 0, isResume = false) {
     const speed = parseFloat(document.getElementById('speed-control')?.value) || 1;
 
     // Nếu iframe đang khởi tạo, giữ yêu cầu phát gần nhất để xử lý ngay khi sẵn sàng.
-    if (youtubePlayer && !melodyYouTubeReady) {
+    if (!youtubePlayer || !melodyYouTubeReady) {
         melodyYouTubePendingPlay = { url, startTime, isResume };
+        initializeMelodyYouTubePlayer();
         return;
     }
 
