@@ -3161,13 +3161,13 @@ body.bg-zinc-950 {
     width: 88px !important;
     min-width: 88px !important;
     max-width: 88px !important;
-    height: 28px !important;
-    min-height: 28px !important;
+    height: 36px !important;
+    min-height: 36px !important;
     margin: 0 !important;
     padding: 0 !important;
     opacity: 1 !important;
     pointer-events: auto !important;
-    touch-action: pan-x !important;
+    touch-action: none !important;
     -webkit-appearance: slider-horizontal !important;
     appearance: auto !important;
   }
