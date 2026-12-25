@@ -419,7 +419,11 @@ function openMelodyVideo() {
     }
 
     const panel = document.getElementById('melody-video-modal');
-    if (!panel) return;
+    const host = document.getElementById('youtube-player');
+    const stage = document.getElementById('melody-video-stage');
+    if (!panel || !host || !stage) return;
+    // Chuyển iframe từ vùng phát âm thanh ẩn sang cửa sổ video khi người dùng mở.
+    stage.appendChild(host);
     initMelodyVideoWindow();
     updateMelodyVideoHeading(song);
     panel.style.display = 'block';
@@ -468,15 +472,19 @@ function closeMelodyVideo() {
     const host = document.getElementById('youtube-player');
     if (!panel || !host) return;
     panel.style.display = 'none';
-    // Chỉ đóng phần hình; không pause nhạc và không đổi bài đang phát.
-    host.style.width = '1px';
-    host.style.height = '1px';
-    host.style.opacity = '0';
-    host.style.position = 'absolute';
-    host.style.pointerEvents = 'none';
-    host.style.left = 'auto';
-    host.style.top = 'auto';
-    try { youtubePlayer?.setSize?.(1, 1); } catch (_) {}
+    // Đưa iframe ra khỏi modal đã ẩn nhưng vẫn giữ player đủ kích thước để
+    // Safari iOS tiếp tục phát âm thanh, không cần bấm nút Play lần nữa.
+    document.body.appendChild(host);
+    Object.assign(host.style, {
+        width: '200px',
+        height: '200px',
+        opacity: '0.01',
+        position: 'fixed',
+        pointerEvents: 'none',
+        left: '-10000px',
+        top: '0'
+    });
+    try { youtubePlayer?.setSize?.(200, 200); } catch (_) {}
 }
 
 window.openMelodyVideo = openMelodyVideo;
@@ -782,6 +790,26 @@ function initializeMelodyYouTubePlayer() {
                     onReady: (event) => {
                         melodyYouTubeReady = true;
                         window.__melodyYoutubePlayer = event.target;
+
+                        // Không để iframe YouTube nằm trong modal đang display:none:
+                        // Safari iOS có thể chặn autoplay khi player ở trong cây DOM bị ẩn.
+                        // Giữ iframe ở kích thước tối thiểu hợp lệ khi chỉ phát âm thanh.
+                        const youtubeFrame = event.target.getIframe?.();
+                        if (youtubeFrame) {
+                            youtubeFrame.id = 'youtube-player';
+                            document.body.appendChild(youtubeFrame);
+                            Object.assign(youtubeFrame.style, {
+                                width: '200px',
+                                height: '200px',
+                                position: 'fixed',
+                                left: '-10000px',
+                                top: '0',
+                                opacity: '0.01',
+                                pointerEvents: 'none'
+                            });
+                            try { event.target.setSize(200, 200); } catch (_) {}
+                        }
+
                         const pending = melodyYouTubePendingPlay;
                         melodyYouTubePendingPlay = null;
                         if (pending) playYouTube(pending.url, pending.startTime, pending.isResume);
