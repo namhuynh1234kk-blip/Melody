@@ -765,17 +765,11 @@ function initializeMelodyYouTubePlayer() {
     if (melodyYouTubeInitStarted) return;
     melodyYouTubeInitStarted = true;
 
-    let attempts = 0;
     const waitForApi = setInterval(() => {
-        attempts++;
-        if (!document.getElementById('youtube-player')) {
-            if (attempts >= 40) clearInterval(waitForApi);
-            return;
-        }
-        if (!window.YT || typeof YT.Player !== 'function') {
-            if (attempts >= 40) clearInterval(waitForApi);
-            return;
-        }
+        // iOS/Safari có thể tải YouTube IFrame API chậm; tiếp tục chờ thay vì
+        // dừng sau 10 giây rồi để player mắc kẹt ở trạng thái chưa sẵn sàng.
+        if (!document.getElementById('youtube-player')) return;
+        if (!window.YT || typeof YT.Player !== 'function') return;
 
         clearInterval(waitForApi);
         try {
@@ -906,88 +900,66 @@ async function playMP3(src, startTime = 0, isResume = false) {
 function playYouTube(url, startTime = 0, isResume = false) {
     window.__melodyYoutubePlayer = youtubePlayer;
     if (audio) audio.pause();
+
     const videoId = extractYouTubeId(url);
-    if (!videoId) return alert("Link YouTube không hợp lệ");
+    if (!videoId) {
+        alert("Link YouTube không hợp lệ");
+        return;
+    }
 
     clearInterval(window.youtubeProgressInterval);
 
     const speed = parseFloat(document.getElementById('speed-control')?.value) || 1;
 
-    // Nếu iframe đang khởi tạo, giữ yêu cầu phát gần nhất để xử lý ngay khi sẵn sàng.
+    // Player phải sẵn sàng trước khi đổi bài. Nếu API chưa tải xong, giữ bài
+    // được chọn; trạng thái giao diện chỉ đổi khi YouTube xác nhận PLAYING.
     if (!youtubePlayer || !melodyYouTubeReady) {
         melodyYouTubePendingPlay = { url, startTime, isResume };
         initializeMelodyYouTubePlayer();
         return;
     }
 
-    if (!youtubePlayer) {
-        youtubePlayer = new YT.Player('youtube-player', {
-            height: '1',
-            width: '1',
-            videoId: videoId,
-            host: 'https://www.youtube.com',
-            playerVars: {
-                autoplay: 1,
-                playsinline: 1,
-                enablejsapi: 1,
-                start: Math.floor(startTime) 
-            },
-            events: {
-                onReady: (e) => {
-                    e.target.setPlaybackRate(speed);
-                    e.target.playVideo();
-                    if (startTime > 0) e.target.seekTo(startTime, true);
-                },
-                onStateChange: async (e) => {
-                    if (e.data === YT.PlayerState.PLAYING) {
-                        isPlaying = true;
-                        trackMelodyPlay(window.songs[currentSongIndex]);
-                    } else if (e.data === YT.PlayerState.PAUSED) {
-                        updateListeningHistoryProgress(false, true);
-                    } else if (e.data === YT.PlayerState.ENDED) {
-                        await updateListeningHistoryProgress(true, true);
-                        handleSongEnded();
-                    }
-                }
-            }
-        });
-    } else {
-        let currentVideoId = null;
-        try { currentVideoId = youtubePlayer.getVideoData?.().video_id || null; } catch (_) {}
+    let currentVideoId = null;
+    try {
+        currentVideoId = youtubePlayer.getVideoData?.().video_id || null;
+    } catch (_) {}
 
-        const sameVideo = currentVideoId && currentVideoId === videoId;
+    const sameVideo = currentVideoId && currentVideoId === videoId;
 
+    isPlaying = false;
+    window.melodyAIPlaybackChanged?.(false);
+    const playBtn = document.getElementById('play-btn');
+    if (playBtn) playBtn.innerHTML = '<i class="fas fa-play"></i>';
+    document.getElementById('now-cover')?.classList.add('paused');
+    document.getElementById('next-popup-cover')?.classList.add('paused');
+
+    try {
         if (isResume && sameVideo) {
+            // Gọi playVideo trực tiếp trong thao tác người dùng để Safari iOS
+            // không làm mất user activation; chỉ seek khi thực sự cần.
             youtubePlayer.playVideo();
-            setTimeout(() => {
-                try {
-                    youtubePlayer.setPlaybackRate(speed);
-                    const curr = youtubePlayer.getCurrentTime();
-                    if (Math.abs(curr - startTime) > 0.35) {
-                        youtubePlayer.seekTo(startTime, true);
-                    }
-                } catch (e) {}
-            }, 100);
+            if (Math.abs((Number(youtubePlayer.getCurrentTime?.()) || 0) - startTime) > 0.35) {
+                youtubePlayer.seekTo(Math.max(0, Number(startTime) || 0), true);
+            }
+            youtubePlayer.setPlaybackRate(speed);
         } else {
+            // loadVideoById tự bắt đầu phát. Gọi playVideo thêm lần nữa sau 150ms
+            // có thể ngắt nhịp buffer đầu tiên trên Safari.
             youtubePlayer.loadVideoById({
-                videoId: videoId,
+                videoId,
                 startSeconds: Math.max(0, Number(startTime) || 0)
             });
             setTimeout(() => {
                 try {
-                    youtubePlayer.setPlaybackRate(speed);
-                    youtubePlayer.seekTo(Math.max(0, Number(startTime) || 0), true);
-                    youtubePlayer.playVideo();
-                } catch(e){}
-            }, 150);
+                    if (youtubePlayer && youtubePlayer.getPlayerState?.() !== YT.PlayerState.UNSTARTED) {
+                        youtubePlayer.setPlaybackRate(speed);
+                    }
+                } catch (_) {}
+            }, 300);
         }
+    } catch (error) {
+        console.warn('Không thể bắt đầu phát YouTube:', error);
     }
-
-    isPlaying = true;
-        window.melodyAIPlaybackChanged?.(true);
-    document.getElementById('play-btn').innerHTML = `<i class="fas fa-pause"></i>`;
-    document.getElementById('now-cover')?.classList.remove('paused');
-    document.getElementById('next-popup-cover')?.classList.remove('paused');
 
     window.youtubeProgressInterval = setInterval(updateProgress, 500);
 }
