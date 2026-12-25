@@ -776,11 +776,28 @@ function initializeMelodyYouTubePlayer() {
     const waitForApi = setInterval(() => {
         // iOS/Safari có thể tải YouTube IFrame API chậm; tiếp tục chờ thay vì
         // dừng sau 10 giây rồi để player mắc kẹt ở trạng thái chưa sẵn sàng.
-        if (!document.getElementById('youtube-player')) return;
+        const youtubeHost = document.getElementById('youtube-player');
+        if (!youtubeHost) return;
         if (!window.YT || typeof YT.Player !== 'function') return;
 
         clearInterval(waitForApi);
         try {
+            // Khởi tạo player ngay tại body, không tạo trong modal display:none
+            // rồi di chuyển iframe sau onReady. Việc đổi parent của iframe đã
+            // khởi tạo có thể làm lệnh phát/event không ổn định trên Safari iOS.
+            if (youtubeHost.parentElement !== document.body) {
+                document.body.appendChild(youtubeHost);
+            }
+            Object.assign(youtubeHost.style, {
+                width: '200px',
+                height: '200px',
+                position: 'fixed',
+                left: '-10000px',
+                top: '0',
+                opacity: '0.01',
+                pointerEvents: 'none'
+            });
+
             youtubePlayer = new YT.Player('youtube-player', {
                 height: '1',
                 width: '1',
@@ -791,28 +808,21 @@ function initializeMelodyYouTubePlayer() {
                         melodyYouTubeReady = true;
                         window.__melodyYoutubePlayer = event.target;
 
-                        // Không để iframe YouTube nằm trong modal đang display:none:
-                        // Safari iOS có thể chặn autoplay khi player ở trong cây DOM bị ẩn.
-                        // Giữ iframe ở kích thước tối thiểu hợp lệ khi chỉ phát âm thanh.
-                        const youtubeFrame = event.target.getIframe?.();
-                        if (youtubeFrame) {
-                            youtubeFrame.id = 'youtube-player';
-                            document.body.appendChild(youtubeFrame);
-                            Object.assign(youtubeFrame.style, {
-                                width: '200px',
-                                height: '200px',
-                                position: 'fixed',
-                                left: '-10000px',
-                                top: '0',
-                                opacity: '0.01',
-                                pointerEvents: 'none'
-                            });
-                            try { event.target.setSize(200, 200); } catch (_) {}
-                        }
+                        // Giữ iframe ở đúng parent từ lúc khởi tạo; chỉ cập nhật
+                        // kích thước, không di chuyển iframe sau khi YT.Player sẵn sàng.
+                        try { event.target.setSize(200, 200); } catch (_) {}
 
                         const pending = melodyYouTubePendingPlay;
                         melodyYouTubePendingPlay = null;
                         if (pending) playYouTube(pending.url, pending.startTime, pending.isResume);
+                    },
+                    onError: (event) => {
+                        isPlaying = false;
+                        window.melodyAIPlaybackChanged?.(false);
+                        const btn = document.getElementById('play-btn');
+                        if (btn) btn.innerHTML = '<i class="fas fa-play"></i>';
+                        document.getElementById('now-cover')?.classList.add('paused');
+                        console.warn('YouTube player error:', event.data);
                     },
                     onStateChange: async (event) => {
                         if (event.data === YT.PlayerState.PLAYING) {
