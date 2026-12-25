@@ -291,11 +291,46 @@ function initPlayerUI() {
         });
 
         const volumeControl = document.getElementById('volume-control');
-        volumeControl.addEventListener('input', () => {
-            const v = volumeControl.value / 100;
-            if (audio) audio.volume = v;
-            if (youtubePlayer?.setVolume) youtubePlayer.setVolume(volumeControl.value);
-        });
+
+        // Đồng bộ âm lượng cho cả MP3 và YouTube từ một đầu vào duy nhất.
+        const applyVolumeControl = () => {
+            const percent = Math.max(0, Math.min(100, Number(volumeControl.value) || 0));
+            volumeControl.value = String(percent);
+            const v = percent / 100;
+            if (audio) {
+                audio.volume = v;
+                audio.muted = percent <= 0;
+            }
+            if (youtubePlayer?.setVolume) {
+                if (percent <= 0) youtubePlayer.mute?.();
+                else {
+                    youtubePlayer.unMute?.();
+                    youtubePlayer.setVolume(percent);
+                }
+            }
+        };
+
+        volumeControl.addEventListener('input', applyVolumeControl);
+        volumeControl.addEventListener('change', applyVolumeControl);
+
+        // Safari iOS đôi khi không kéo range input ổn định trong player cố định.
+        // Tự tính giá trị theo tọa độ ngón tay để kéo/chạm luôn phản hồi.
+        const updateVolumeFromTouch = (event) => {
+            if (event.cancelable) event.preventDefault();
+            const touch = event.touches?.[0] || event.changedTouches?.[0];
+            if (!touch) return;
+
+            const rect = volumeControl.getBoundingClientRect();
+            if (!rect.width) return;
+
+            const ratio = Math.max(0, Math.min(1, (touch.clientX - rect.left) / rect.width));
+            volumeControl.value = String(Math.round(ratio * 100));
+            volumeControl.dispatchEvent(new Event('input', { bubbles: true }));
+        };
+
+        volumeControl.addEventListener('touchstart', updateVolumeFromTouch, { passive: false });
+        volumeControl.addEventListener('touchmove', updateVolumeFromTouch, { passive: false });
+        volumeControl.addEventListener('touchend', updateVolumeFromTouch, { passive: false });
 
         const speedControl = document.getElementById('speed-control');
         speedControl.addEventListener('change', () => {
