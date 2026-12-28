@@ -608,9 +608,15 @@ socket.on('player:syncPause', (data) => {
     currentRoom.currentTime = time;
   }
 
-  window.isPlaying = false;
-  const playBtn = document.getElementById('play-btn');
-  if (playBtn) playBtn.innerHTML = '<i class="fas fa-play"></i>';
+  if (typeof window.setMelodyPlaybackState === 'function') {
+    window.setMelodyPlaybackState(false);
+  } else {
+    window.isPlaying = false;
+    window.isMusicPlaying = false;
+    const playBtn = document.getElementById('play-btn');
+    if (playBtn) playBtn.innerHTML = '<i class="fas fa-play"></i>';
+    document.getElementById('now-cover')?.classList.add('paused');
+  }
 });
 // ================= UTILS & KEY EVENTS =================
 document.addEventListener("keydown", (e) => {
