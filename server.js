@@ -2387,31 +2387,8 @@ KHÔNG GIẢI THÍCH.
 
     const params = [];
 
-    // Mood retrieval: DB chưa có cột mood/genre, nên dùng tín hiệu
-    // trong title để mood thực sự ảnh hưởng kết quả.
-    const moodTitleKeywords = {
-      sad: ['buồn', 'sầu', 'đau', 'nhớ', 'khóc', 'cô đơn', 'chia tay', 'thất tình', 'quên'],
-      happy: ['vui', 'vui tươi', 'tươi vui', 'hạnh phúc', 'yêu đời', 'tích cực', 'phấn khởi', 'nắng', 'cười', 'happy', 'sunshine', 'summer'],
-      chill: ['chill', 'đêm', 'mưa', 'êm', 'nhẹ', 'thư giãn', 'dream'],
-      romantic: ['yêu', 'tình yêu', 'em', 'anh', 'thương', 'love', 'romantic'],
-      lonely: ['cô đơn', 'một mình', 'lonely', 'trống', 'mình'],
-      nostalgic: ['nhớ', 'ngày xưa', 'kỷ niệm', 'hoài niệm', 'xưa'],
-      energetic: ['quẩy', 'party', 'năng lượng', 'cháy', 'sôi động', 'dance']
-    };
-
-    const moodKeywords = moodTitleKeywords[finalMood] || [];
-
-    if (moodKeywords.length > 0 && safeKeywords.length === 0) {
-      const moodConditions = [];
-
-      for (const keyword of moodKeywords) {
-        moodConditions.push('LOWER(title) LIKE LOWER(?)');
-        params.push('%' + keyword + '%');
-      }
-
-      conditions.push('(' + moodConditions.join(' OR ') + ')');
-    }
-
+    // DB chưa có metadata mood; sẽ dùng AI đánh giá từng bài trong candidate pool.
+    
     // ==========================================================
     // CATEGORY FILTER
     // ==========================================================
@@ -2519,8 +2496,100 @@ KHÔNG GIẢI THÍCH.
 
 
     // ==========================================================
-    // SQL
+    // AI MOOD RANKING
     // ==========================================================
+    // Lọc ứng viên theo ràng buộc thật (nghệ sĩ/thể loại/tên bài/queue),
+    // sau đó nhờ AI đánh giá mood dựa trên bài hát cụ thể.
+    let moodMatchedSongIds = null;
+
+    if (finalMood) {
+      try {
+        const candidateSql = `
+          SELECT id, title, artist, category, play_count
+          FROM songs
+          ${conditions.length ? 'WHERE ' + conditions.join(' AND ') : ''}
+          ORDER BY COALESCE(play_count, 0) DESC, id DESC
+          LIMIT 100
+        `;
+        const [moodCandidates] = await db.promise().query(candidateSql, params);
+
+        if (moodCandidates.length > 0) {
+          const compactCandidates = moodCandidates.map(song => ({
+            id: Number(song.id),
+            title: String(song.title || ''),
+            artist: String(song.artist || ''),
+            category: String(song.category || '')
+          }));
+
+          const moodLabels = {
+            happy: 'vui vẻ, tươi sáng, tích cực, giai điệu có cảm giác vui',
+            sad: 'buồn, u sầu, thất tình hoặc day dứt',
+            chill: 'thư giãn, nhẹ nhàng, nghe thoải mái',
+            romantic: 'lãng mạn, tình yêu',
+            lonely: 'cô đơn, trống trải',
+            nostalgic: 'hoài niệm, gợi nhớ quá khứ',
+            energetic: 'sôi động, giàu năng lượng, phù hợp vận động/party'
+          };
+
+          const ranking = await ai.chat.completions.create({
+            model: 'gemini-3.5-flash-lite',
+            temperature: 0.1,
+            max_tokens: 300,
+            messages: [
+              {
+                role: 'system',
+                content: `Bạn là bộ phân loại và tuyển chọn nhạc cho MelodyVN.
+Chọn những bài THỰC SỰ phù hợp với mood yêu cầu, không chọn chỉ vì tên bài có từ khóa giống mood hoặc vì bài phổ biến.
+Dựa vào kiến thức về bài hát nếu nhận biết được; nếu chỉ có tiêu đề/nghệ sĩ và không đủ căn cứ, hãy loại bài đó.
+Không được bịa bài hoặc ID. Chỉ được chọn ID có trong danh sách.
+Với happy: ưu tiên nhạc vui tươi, tích cực, sáng sủa; loại bài buồn, thất tình, tâm trạng, kể cả bài có chữ "cười" hoặc "nắng" trong tên nếu sắc thái thực tế không vui.
+Trả về JSON thuần: {"selected_ids":[ID,...]} theo thứ tự phù hợp nhất. Không giải thích.`
+              },
+              {
+                role: 'user',
+                content: JSON.stringify({
+                  requested_mood: finalMood,
+                  mood_description: moodLabels[finalMood] || finalMood,
+                  energy: finalEnergy || 'không yêu cầu',
+                  max_songs: limit,
+                  candidates: compactCandidates
+                })
+              }
+            ]
+          });
+
+          const rankingContent = ranking?.choices?.[0]?.message?.content || '';
+          const jsonStart = rankingContent.indexOf('{');
+          const jsonEnd = rankingContent.lastIndexOf('}');
+          if (jsonStart >= 0 && jsonEnd > jsonStart) {
+            const rankingData = JSON.parse(rankingContent.slice(jsonStart, jsonEnd + 1));
+            const allowedIds = new Set(compactCandidates.map(song => song.id));
+            moodMatchedSongIds = Array.isArray(rankingData.selected_ids)
+              ? rankingData.selected_ids
+                  .map(Number)
+                  .filter(id => Number.isInteger(id) && allowedIds.has(id))
+                  .filter((id, index, all) => all.indexOf(id) === index)
+                  .slice(0, limit)
+              : [];
+          } else {
+            moodMatchedSongIds = [];
+          }
+        } else {
+          moodMatchedSongIds = [];
+        }
+      } catch (moodRankingError) {
+        console.error('❌ AI mood ranking failed:', moodRankingError.message);
+        moodMatchedSongIds = [];
+      }
+
+      if (moodMatchedSongIds.length > 0) {
+        conditions.push('id IN (' + moodMatchedSongIds.map(() => '?').join(', ') + ')');
+        params.push(...moodMatchedSongIds);
+      } else {
+        conditions.push('1 = 0');
+      }
+    }
+
 
     let sql = `
 
@@ -2557,8 +2626,9 @@ KHÔNG GIẢI THÍCH.
     sql += `
 
       ORDER BY
-        play_count DESC,
-        id DESC
+        ${moodMatchedSongIds && moodMatchedSongIds.length
+          ? 'FIELD(id, ' + moodMatchedSongIds.join(',') + ')'
+          : 'play_count DESC, id DESC'}
 
       LIMIT ?
 
@@ -2596,45 +2666,6 @@ KHÔNG GIẢI THÍCH.
           params
         );
 
-
-    // Songs chưa có metadata mood. Nếu lọc theo từ khóa tiêu đề không ra bài,
-    // với yêu cầu mood chung (không khóa nghệ sĩ/thể loại/tên bài), mở rộng
-    // sang các bài phổ biến thay vì báo "không tìm thấy" vô lý.
-    if (
-      songs.length === 0 &&
-      finalMood &&
-      artists.length === 0 &&
-      !category &&
-      safeKeywords.length === 0
-    ) {
-      const fallbackConditions = [];
-      const fallbackParams = [];
-
-      if (finalAction === 'append' && existingSongIds.length > 0) {
-        fallbackConditions.push(
-          'id NOT IN (' + existingSongIds.map(() => '?').join(', ') + ')'
-        );
-        fallbackParams.push(...existingSongIds);
-      }
-
-      const fallbackSql = `
-        SELECT id, title, artist, src, cover, type, created_at, liked, play_count
-        FROM songs
-        ${fallbackConditions.length ? 'WHERE ' + fallbackConditions.join(' AND ') : ''}
-        ORDER BY COALESCE(play_count, 0) DESC, id DESC
-        LIMIT ?
-      `;
-
-      const [popularMoodFallback] = await db.promise().query(
-        fallbackSql,
-        [...fallbackParams, limit]
-      );
-
-      if (popularMoodFallback.length > 0) {
-        songs.push(...popularMoodFallback);
-        console.log('🎵 MOOD FALLBACK: dùng bài phổ biến vì thư viện chưa có metadata mood');
-      }
-    }
 
     // ==========================================================
     // NO SONGS
@@ -2732,7 +2763,8 @@ KHÔNG GIẢI THÍCH.
       // ========================================================
 
       if (
-        finalAction === 'append'
+        finalAction === 'append' &&
+        !finalMood
       ) {
 
         let fallbackSql = `
