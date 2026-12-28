@@ -116,7 +116,24 @@ function initPlayer() {
             updateLyrics();
         }
     });
+    audio.addEventListener('play', () => {
+        const song = window.songs?.[currentSongIndex];
+        const src = String(song?.src || '').toLowerCase();
+        if (!src.includes('youtube.com') && !src.includes('youtu.be')) {
+            setMelodyPlaybackState(true);
+        }
+    });
+    audio.addEventListener('pause', () => {
+        const song = window.songs?.[currentSongIndex];
+        const src = String(song?.src || '').toLowerCase();
+        // audio.pause() cũng được gọi khi chuyển sang YouTube; chỉ cập nhật UI
+        // nếu MP3 mới là nguồn phát hiện tại.
+        if (!src.includes('youtube.com') && !src.includes('youtu.be')) {
+            setMelodyPlaybackState(false);
+        }
+    });
     audio.addEventListener('ended', async () => {
+        setMelodyPlaybackState(false);
         await updateListeningHistoryProgress(true, true);
         handleSongEnded();
     });
@@ -833,7 +850,18 @@ function initializeMelodyYouTubePlayer() {
                             if (btn) btn.innerHTML = '<i class="fas fa-pause"></i>';
                             document.getElementById('now-cover')?.classList.remove('paused');
                         } else if (event.data === YT.PlayerState.PAUSED) {
+                            const song = window.songs?.[currentSongIndex];
+                            const src = String(song?.src || '').toLowerCase();
+                            if (src.includes('youtube.com') || src.includes('youtu.be')) {
+                                setMelodyPlaybackState(false);
+                            }
                             updateListeningHistoryProgress(false, true);
+                        } else if (event.data === YT.PlayerState.BUFFERING || event.data === YT.PlayerState.CUED) {
+                            const song = window.songs?.[currentSongIndex];
+                            const src = String(song?.src || '').toLowerCase();
+                            if (src.includes('youtube.com') || src.includes('youtu.be')) {
+                                setMelodyPlaybackState(false);
+                            }
                         } else if (event.data === YT.PlayerState.ENDED) {
                             await updateListeningHistoryProgress(true, true);
                             handleSongEnded();
@@ -1025,6 +1053,26 @@ function getRoomPlaybackTime() {
   return 0;
 }
 
+function setMelodyPlaybackState(playing) {
+  isPlaying = Boolean(playing);
+  window.isPlaying = isPlaying;
+  window.isMusicPlaying = isPlaying;
+  window.melodyAIPlaybackChanged?.(isPlaying);
+
+  const playBtn = document.getElementById('play-btn');
+  if (playBtn) {
+    playBtn.innerHTML = isPlaying
+      ? '<i class="fas fa-pause"></i>'
+      : '<i class="fas fa-play"></i>';
+    playBtn.setAttribute('aria-label', isPlaying ? 'Tạm dừng' : 'Phát');
+  }
+
+  document.getElementById('now-cover')?.classList.toggle('paused', !isPlaying);
+  document.getElementById('next-popup-cover')?.classList.toggle('paused', !isPlaying);
+  return isPlaying;
+}
+window.setMelodyPlaybackState = setMelodyPlaybackState;
+
 function pausePlayback() {
   if (window.currentRoom && !window.isRoomDJ) return false;
   const wasPlaying = isPlaying;
@@ -1032,13 +1080,7 @@ function pausePlayback() {
   updateListeningHistoryProgress(false, true);
   try { audio?.pause(); } catch (_) {}
   try { youtubePlayer?.pauseVideo?.(); } catch (_) {}
-  isPlaying = false;
-  window.isMusicPlaying = false;
-  window.melodyAIPlaybackChanged?.(false);
-  const playBtn = document.getElementById('play-btn');
-  if (playBtn) playBtn.innerHTML = '<i class="fas fa-play"></i>';
-  document.getElementById('now-cover')?.classList.add('paused');
-  document.getElementById('next-popup-cover')?.classList.add('paused');
+  setMelodyPlaybackState(false);
   if (window.currentRoom && window.isRoomDJ) {
     const currentTrackTime = getRoomPlaybackTime();
     socket.emit('player:pause', {
@@ -1070,10 +1112,7 @@ function togglePlay() {
     if (audio) audio.pause();
     if (youtubePlayer?.pauseVideo) youtubePlayer.pauseVideo();
     
-    isPlaying = false;
-    window.melodyAIPlaybackChanged?.(false);
-    if (playBtn) playBtn.innerHTML = `<i class="fas fa-play"></i>`;
-    document.getElementById('now-cover')?.classList.add('paused');
+    setMelodyPlaybackState(false);
 
     if (window.currentRoom && window.isRoomDJ) {
       socket.emit('player:pause', {
@@ -1091,10 +1130,7 @@ function togglePlay() {
         try { youtubePlayer.setPlaybackRate(speed); } catch(e){}
     }
     
-    isPlaying = true;
-        window.melodyAIPlaybackChanged?.(true);
-    if (playBtn) playBtn.innerHTML = `<i class="fas fa-pause"></i>`;
-    document.getElementById('now-cover')?.classList.remove('paused');
+    setMelodyPlaybackState(true);
 
     if (window.currentRoom && window.isRoomDJ) {
       socket.emit('player:play', {
@@ -2294,6 +2330,8 @@ Object.assign(window, {
     playSong,
 
     togglePlay,
+
+    setMelodyPlaybackState,
 
     nextSong,
 
