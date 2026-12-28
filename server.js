@@ -779,6 +779,14 @@ function normalizeMusicText(value) {
     .trim();
 }
 
+// So khớp nghệ sĩ theo ranh giới từ, tránh "Vũ" khớp nhầm bên trong "vui".
+function containsMusicPhrase(text, phrase) {
+  const normalizedText = normalizeMusicText(text);
+  const normalizedPhrase = normalizeMusicText(phrase);
+  if (!normalizedText || !normalizedPhrase) return false;
+  return (' ' + normalizedText + ' ').includes(' ' + normalizedPhrase + ' ');
+}
+
 function clampMusicLimit(value, fallback = 10) {
   const n = Number(value);
   if (!Number.isFinite(n)) return fallback;
@@ -857,7 +865,7 @@ async function parseLocalMusicIntent(message, normalizedMessage) {
     artists = candidates
       .filter(artist => {
         const normalizedArtist = normalizeMusicText(artist);
-        return normalizedArtist && text.includes(normalizedArtist);
+        return normalizedArtist && containsMusicPhrase(text, normalizedArtist);
       })
       .slice(0, 5);
   } catch (error) {
@@ -1818,7 +1826,7 @@ KHÔNG GIẢI THÍCH.
               .replace(/[^a-z0-9\s]/g, ' ')
               .replace(/\s+/g, ' ')
               .trim();
-            return normalizedArtist && normalizedForArtist.includes(normalizedArtist);
+            return normalizedArtist && containsMusicPhrase(normalizedForArtist, normalizedArtist);
           })
           .slice(0, 5);
       } catch (artistError) {
@@ -2383,7 +2391,7 @@ KHÔNG GIẢI THÍCH.
     // trong title để mood thực sự ảnh hưởng kết quả.
     const moodTitleKeywords = {
       sad: ['buồn', 'sầu', 'đau', 'nhớ', 'khóc', 'cô đơn', 'chia tay', 'thất tình', 'quên'],
-      happy: ['vui', 'hạnh phúc', 'yêu đời', 'nắng', 'cười', 'happy'],
+      happy: ['vui', 'vui tươi', 'tươi vui', 'hạnh phúc', 'yêu đời', 'tích cực', 'phấn khởi', 'nắng', 'cười', 'happy', 'sunshine', 'summer'],
       chill: ['chill', 'đêm', 'mưa', 'êm', 'nhẹ', 'thư giãn', 'dream'],
       romantic: ['yêu', 'tình yêu', 'em', 'anh', 'thương', 'love', 'romantic'],
       lonely: ['cô đơn', 'một mình', 'lonely', 'trống', 'mình'],
@@ -2588,6 +2596,45 @@ KHÔNG GIẢI THÍCH.
           params
         );
 
+
+    // Songs chưa có metadata mood. Nếu lọc theo từ khóa tiêu đề không ra bài,
+    // với yêu cầu mood chung (không khóa nghệ sĩ/thể loại/tên bài), mở rộng
+    // sang các bài phổ biến thay vì báo "không tìm thấy" vô lý.
+    if (
+      songs.length === 0 &&
+      finalMood &&
+      artists.length === 0 &&
+      !category &&
+      safeKeywords.length === 0
+    ) {
+      const fallbackConditions = [];
+      const fallbackParams = [];
+
+      if (finalAction === 'append' && existingSongIds.length > 0) {
+        fallbackConditions.push(
+          'id NOT IN (' + existingSongIds.map(() => '?').join(', ') + ')'
+        );
+        fallbackParams.push(...existingSongIds);
+      }
+
+      const fallbackSql = `
+        SELECT id, title, artist, src, cover, type, created_at, liked, play_count
+        FROM songs
+        ${fallbackConditions.length ? 'WHERE ' + fallbackConditions.join(' AND ') : ''}
+        ORDER BY COALESCE(play_count, 0) DESC, id DESC
+        LIMIT ?
+      `;
+
+      const [popularMoodFallback] = await db.promise().query(
+        fallbackSql,
+        [...fallbackParams, limit]
+      );
+
+      if (popularMoodFallback.length > 0) {
+        songs.push(...popularMoodFallback);
+        console.log('🎵 MOOD FALLBACK: dùng bài phổ biến vì thư viện chưa có metadata mood');
+      }
+    }
 
     // ==========================================================
     // NO SONGS
